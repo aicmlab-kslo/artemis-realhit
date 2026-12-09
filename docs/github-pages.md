@@ -2,29 +2,21 @@
 
 本專案可部署為靜態網站。使用 GitHub Free 的公開儲存庫時，GitHub Pages 託管不需要月費；自訂網域的註冊與續約費另計。[1] 射箭紀錄儲存在使用者瀏覽器的 IndexedDB，不需要部署應用程式伺服器或遠端資料庫。
 
-2026 年 12 月 9 日 08:18，使用者確認改在 `aicmlab-kslo` 帳號發佈。公開儲存庫 [aicmlab-kslo/artemis-realhit](https://github.com/aicmlab-kslo/artemis-realhit) 已成功建立，正在準備首次部署。目標網址為 `https://aicmlab-kslo.github.io/artemis-realhit/`，尚未上線。本次選擇免費 github.io，不購買或綁定自訂網域，所以自訂 DNS、TXT 驗證及網域續約不適用。
+正式網站：[Artemis: RealHit](https://aicmlab-kslo.github.io/artemis-realhit/)。公開原始碼：[aicmlab-kslo/artemis-realhit](https://github.com/aicmlab-kslo/artemis-realhit)。2026 年 12 月 9 日 [Actions 執行 48195213420 的第 2 次嘗試](https://github.com/aicmlab-kslo/artemis-realhit/actions/runs/48195213420)建置及部署成功，部署來源為 `e8d759d91b90ceed6b6e17da376141ec9ce90595`。
 
-此 GitHub 儲存庫獨立用於 Pages 發佈；Manus 開發儲存庫仍保留，不切換 canonical origin。以下 `<owner>` 與 `<repository>` 分別為 `aicmlab-kslo` 及 `artemis-realhit`；`<domain>` 和 `example.com` 只供日後自訂網域時參考。先前 Cherry 帳號的空儲存庫保留原狀，不刪除或转移。
+Pages API 確認 `build_type=workflow`、`https_enforced=true`、`cname=null`。實測 HTTPS 首頁、CSS、JavaScript 和 MediaPipe 模組均回傳 HTTP 200；HTTP 首頁以 301 導向相同 HTTPS 網址，TLS 驗證正常。`/settings` 與 `/history` 回傳 404 並提供包含正確資源路徑的應用程式回退 HTML；`/404.html` 本身回傳 200。
+
+本次使用免費 github.io，不購買或綁定自訂網域，所以自訂 DNS、TXT 驗證及網域續約不適用。發布後的實機鏡頭、延遲播放及資料備份核對見第 9 節；這些尚未列為已通過。
+
+此 GitHub 儲存庫獨立用於 Pages 發佈；Manus 開發儲存庫仍保留，不切換 canonical origin。以下 `<owner>` 與 `<repository>` 分別為 `aicmlab-kslo` 及 `artemis-realhit`；`<domain>` 和 `example.com` 只供日後自訂網域時參考。先前 Cherry 帳號的空儲存庫保留原狀，不刪除或轉移。
 
 官方指引核對日期：2026 年 12 月 9 日。
 
 ## 先前的帳號與授權問題（已由更改發佈帳號處理）
 
-08:18 的最新決定取代以下重新連接 Cherry 帳號的方案。目前使用已連接的 `aicmlab-kslo`，在該帳號建立並發佈新的同名 repository。
+初選 `cherry63538004-tech/artemis-realhit` 時，Git 寫入被 403 拒絕；重新連接後帳號變成 `aicmlab-kslo`。使用者於 08:18 明確改用該帳號，才建立新的同名公開儲存庫。GitHub App 的有效權限取決於使用者及 App 共同獲准的操作，帳號角色不會自動擴大 App 權限；App 能存取的 repository 也須在安裝設定中授權。[15] [16]
 
-2026 年 12 月 9 日 08:16，使用者表示已加入 repository 的 App 授權。重新核對後，目前 GitHub 連接帳號為 `aicmlab-kslo`，而目標 repository 屬於 `cherry63538004-tech`。目前 push/admin 均為 false；repository 仍為空，未再次嘗試寫入，Pages 未啟用。
-
-保留此 repository 時，需在 Manus 重新連接 GitHub，確認授權頁選擇 `cherry63538004-tech`。目前連接設定沒有可切換的多帳號資料，舊 Cherry 認證已無效。若只能使用 `aicmlab-kslo`，須先由使用者明確確認新的發佈帳號與 repository，再更改目標；不能自行建立另一個網站。
-
-### 先前的 App 存取問題
-
-GitHub metadata 顯示帳號對此儲存庫有 push/admin 角色，但實際連接的 Git 寫入回覆 Permission denied。GitHub App 只能執行使用者與 App 都獲准執行的操作；帳號角色不會自動擴大 App 的權限。[15]
-
-在 [GitHub 已安裝 App 設定](https://github.com/settings/installations) 找到與 Manus 連接相關的 App，按 **Configure**。在 **Repository access** 選擇 **Only select repositories**，把 `artemis-realhit` 加入清單，再按 **Save**。[16] 只需授權這個儲存庫，不需要新增其他 repository 的存取權。
-
-同時查看 **Permissions** 是否涵蓋程式碼寫入、工作流程及 Pages 管理。使用者可調整 App 能存取哪些儲存庫，但 App 的權限集合由該 App 申請。若清單中沒有相關 App，或只提供讀取權限，請回 Manus 的連接器設定重新連接 GitHub；若仍無法獲得寫入權限，改為由使用者自行上傳。不要把 GitHub token 或密碼貼到對話中。
-
-授權完成後，先重新核對 repository 狀態與存取權，再續傳已備妥的原始碼；不重建儲存庫、不重複建立提交，也不嘗試其他憑證繞過拒絕。待上傳成功後才啟用 Pages、核對實際 Actions 結果及 HTTPS。
+新儲存庫的程式碼寫入成功，但 Pages 設定 API 仍被連接器權限拒絕。使用者在 Settings → Pages 將 Source 改為 GitHub Actions 後，重新執行先前失敗的同一工作流程。第 2 次嘗試成功完成 build 與 deploy，沒有再建立另一個網站或重複的部署請求。
 
 ## 1. 費用與維護責任
 
@@ -150,7 +142,7 @@ DNS 變更可能需要最多 24 小時傳播。可使用 DNS 查詢工具核對 
 
 舊 `manus.space` 網址屬於另一個託管來源。把新網站部署到 GitHub Pages，不會自動讓舊 Manus 網址轉址；新增 DNS CNAME 也不是 HTTP 轉址設定。舊網址若要導向新網站，必須能管理舊網站或其託管服務，並在該處另行設定轉址。若無法設定，便須更新對外連結與 QR code，並在可管理的舊頁面提供遷移通知。
 
-目前舊網址為 `https://archery-jbrvyv8v.manus.space`。2026 年 12 月 9 日檢查顯示該公開版仍未包含本次本機儲存與全屏鏡頭改動。本次 GitHub 目標改為 `https://aicmlab-kslo.github.io/artemis-realhit/`，正在首次部署準備中。舊址保持原狀，未設定轉址，也未重新發布 Manus。
+目前舊網址為 `https://archery-jbrvyv8v.manus.space`。2026 年 12 月 9 日先前檢查顯示該公開版仍未包含本次本機儲存與全屏鏡頭改動。新網站已於 `https://aicmlab-kslo.github.io/artemis-realhit/` 上線。舊址保持原狀，未設定轉址，也未重新發布 Manus；對外可改用新網址，使用者資料不會因此自動遷移。
 
 舊版帳號的伺服器紀錄與新版 IndexedDB 不同；若舊網站沒有 JSON 匯出入口，須先提供一次性匯出方式，不能假設可直接使用新版備份按鈕。已有本機資料的來源則可使用「匯出備份」。轉址前完成對應匯出，再核對新址的使用者和歷史紀錄，並測試路徑與查詢參數。網站已轉址不表示資料已遷移。
 
@@ -168,24 +160,27 @@ GitHub Pages 會在請求不存在的頁面時顯示自訂 `404.html`。[14] 本
 
 - [x] 使用者已確認改用 `aicmlab-kslo`，公開儲存庫 `aicmlab-kslo/artemis-realhit` 已建立，目標為該帳號的 github.io 網址。
 - [x] TypeScript、61 個單元測試和 `/artemis-realhit/` 靜態建置通過；index.html 的資源路徑正確，404.html 與首頁一致，未載入開發日誌 script。
-- [ ] 原始碼已成功上傳，Pages 已啟用。新 repository 的 metadata 已確認 push/admin=true，待實際執行核對。
-- [ ] 已確認 DNS 管理權限；使用自訂網域時，已確認續約價格與到期日。
+- [x] 原始碼已成功上傳，Pages 已啟用；新 repository 的 Git 寫入已實際成功，不只核對 metadata。
+- 自訂網域、DNS 管理權限與網域續約：本次不適用。
 - [ ] 已從舊來源匯出 JSON 備份，確認檔案可讀，並保留至新來源還原完成。
 - [x] 公開快照只含目前 190 個 tracked files，排除舊 Git 歷史、環境檔、runtime 日誌與本機資料；常見 credential prefix 檢查未發現問題，公開儲存庫可使用免費 Pages。
-- [ ] **Settings → Pages → Source** 已選 **GitHub Actions**，且 `github-pages` 環境允許 `main` 部署。
-- [ ] `VITE_BASE` 與實際網址路徑一致；變更變數後已重新建置，而不是只修改 DNS。
-- [ ] 使用自訂網域時，已在正確的帳號或組織完成 TXT 驗證，並保留驗證紀錄。
-- [ ] 已先在儲存庫儲存 Custom domain，再把網站 DNS 指向 GitHub；沒有指向 Pages 的萬用字元紀錄。
-- [ ] 子網域 CNAME 或根網域的 A／AAAA、ALIAS／ANAME 已正確設定，舊服務的衝突紀錄已移除。
-- [ ] 如需根網域與 `www` 互轉，兩邊 DNS 都已設定；已測試它們導向所選的主要網址。
-- [ ] Actions 的 build 與 deploy 都成功；發布產物含 `dist/public/index.html` 與 `dist/public/404.html`。
-- [ ] 首頁成功載入，CSS 與 JavaScript 沒有路徑錯誤或混合內容；HTTPS 憑證有效，已勾選 **Enforce HTTPS**，HTTP 能轉向 HTTPS。
+- [x] **Settings → Pages → Source** 已選 **GitHub Actions**，API 確認 `build_type=workflow`；`github-pages` 環境已成功部署 `main`。
+- [x] HTTPS 已強制啟用（`https_enforced=true`）；HTTPS 請求通過 TLS 驗證，HTTP 以 301 導向 HTTPS。
+- [x] 已發布資源的基底路徑為 `/artemis-realhit/`，與實際網址一致。
+- TXT 驗證、Custom domain、CNAME／A／AAAA、根網域與 www 互轉：本次不適用，未修改 DNS。
+- [x] Actions 的 build 與 deploy 都成功；發布首頁及 404.html 可請求，JavaScript、CSS 與 MediaPipe 模組均為 HTTP 200。
+- [x] 首頁 HTTP 200，所引用資源路徑正確且使用 HTTPS；已發布 bundle 含 IndexedDB、本機資料庫名稱及全屏鏡頭版本。
+- [x] 已核對設定／歷史網址的 404 回退 HTML，並記錄其 HTTP 404 限制。
 - [ ] 直接開啟及重新整理設定頁、歷史頁均能顯示；已接受並記錄深層路由仍回傳 HTTP 404 的限制。
 - [ ] 已在實際使用的電話、iPad 直向／橫向及電腦測試鏡頭授權；每次開鏡頭預設全屏，沒有半屏側欄，數字與小型控制列不重疊，返回原有折疊設定及停止鏡頭正常。
 - [ ] 已測試完整畫面與裁切填滿、即時骨架及角度顯示、延遲影像，以及射箭紀錄和重新載入後的資料保存；不同裝置取景比例的黑邊是保留完整影像所需，不應用拉伸消除。
 - [ ] 在新網址可匯出備份；更換來源時，已匯入舊 JSON 並核對使用者資料與射箭紀錄。
-- [ ] 已測試原 `github.io` 網址的轉址；舊 `manus.space` 轉址已另行設定並測試，或已明確記錄無法設定及替代通知方式。
+- [ ] 如需舊 `manus.space` 轉址或遷移通知，另行設定並測試；目前明確保留原站，不自動轉址。
 - [ ] 對外連結與 QR code 已更新為主要 HTTPS 網址；已確認沒有仍宣稱已遷移、卻指向舊站的入口。
+
+### 偵測與角度的待處理問題
+
+本次發佈沿用 MediaPipe Lite，沒有替換為 RTMPose、DWPose 或 ViTPose。`shared/angles.ts` 仍直接用 normalized x/y 計算角度；兩軸按不同影像尺寸正規化，未還原共同尺度，所以非正方形取景可能產生角度偏差。這項比例修正尚未實作，需與真實射箭影片的定位、漏計和重複計數一併校準。
 
 ## 10. 常見問題
 

@@ -33,7 +33,9 @@ scripts/                         靜態 404 回退
 
 ## 發布
 
-2026 年 12 月 9 日使用者確認改在 `aicmlab-kslo` 帳號發佈，公開 repository [aicmlab-kslo/artemis-realhit](https://github.com/aicmlab-kslo/artemis-realhit) 已成功建立。正在準備首次部署，目標網址是 `https://aicmlab-kslo.github.io/artemis-realhit/`，尚未上線。本次不使用自訂網域，所以不需要購買網域或修改 DNS。
+正式網站：[Artemis: RealHit](https://aicmlab-kslo.github.io/artemis-realhit/)。公開原始碼：[aicmlab-kslo/artemis-realhit](https://github.com/aicmlab-kslo/artemis-realhit)。2026 年 12 月 9 日 GitHub Actions 建置及部署成功，HTTPS 已強制啟用；實測首頁、CSS、JavaScript 及 MediaPipe 模組回傳 HTTP 200，HTTP 網址以 301 轉向 HTTPS。
+
+本次使用免費 github.io，不需要購買網域或修改 DNS。設定／歷史等深層網址以 404.html 載入前端，HTTP 狀態仍為 404。電話與 iPad 的鏡頭、延遲播放及備份匯入／匯出仍需在實際裝置核對；目前未更換 MediaPipe Lite 模型，角度讀數的比例修正仍列為待處理問題。
 
 GitHub repository 獨立用作 Pages 發佈來源，Manus 開發 repository 保持不變；現有公開 Manus 網址仍是舊版，不會自動轉址或搬移紀錄。發佈與檢查步驟見 [GitHub Pages 發布指南](docs/github-pages.md)。費用和備份責任見 [低成本本機版](docs/zero-cost-plan.md)。
 

@@ -152,16 +152,18 @@
 
 **狀態：完成。** Chromium 假鏡頭按 390×844 電話、820×1180 iPad 直向、1180×820 iPad 橫向、1440×900 電腦及 320×700 英文小螢幕驗證，鏡頭框皆為完整 viewport、無橫向溢出、小型按鈕可點擊、數字不與控制列重疊。即時切換及返回折疊設定保持同一 video 與有效串流；停止後再啟動會重新放大，即使預存 focusCam=0 也正常。各次測試無頁面例外及 `/api/trpc` 請求。iPad Safari 實機仍列於發布檢查清單。
 
-## 19. GitHub Pages、自訂網域及 HTTPS 實際發佈
+## 19. GitHub Pages、github.io 及 HTTPS 實際發佈
 - 使用純靜態本機版本，準備 GitHub Actions 建置和 Pages 發佈流程，不需要伺服器或資料庫。
-- 在使用者提供及授權的 repository 和實際網域設定 DNS、Pages 自訂網域、憑證和 Enforce HTTPS。
+- 在使用者提供及授權的 repository 啟用 Pages、HTTPS 與部署；本次使用 github.io，自訂網域與 DNS 不適用。
 - 提供發佈後逐項清單：DNS、憑證、HTTP→HTTPS、github.io→自訂網域、舊 manus.space 網址、子路由重整、鏡頭、資料保留和備份。
 - 區分準備完成與實際上線；免費 github.io 可不買網域，自訂網域通常有續期費，平台限制及依賴更新仍需有人負責。
 
-**狀態：公開 repository 已建立，Git 寫入被 403 拒絕；尚未上線。** 使用者於 2026 年 12 月 9 日提供 `cherry63538004-tech/artemis-realhit`。GitHub metadata 回傳帳號具有 push/admin 角色，但目前連接的實際 Git push 回覆 Permission denied；再次確認 repository size=0、沒有 Actions 執行，Pages 未啟用。不得把帳號角色當成目前 token 的資源授權。需使用者補足該 repository 的連接授權後再續傳，不重建 repository 或改用其他憑證繞過拒絕。
+**狀態：2026 年 12 月 9 日實際上線完成。** 正式網址為 `https://aicmlab-kslo.github.io/artemis-realhit/`，公開 repository 為 `aicmlab-kslo/artemis-realhit`。使用者明確更改發佈帳號後建立，原 Cherry 空 repository 保留原狀。GitHub 是獨立的 Pages 發佈來源；Manus canonical origin 保持不變，auto_publish=false，未重新發布 Manus。
 
-**08:16 續接：帳號不匹配。** 使用者表示已加入 App 授權後，`gh api user` 確認目前連接為 `aicmlab-kslo`；目標仍屬 `cherry63538004-tech`，目前 metadata 的 push/admin 均為 false。repository 仍為空，沒有 Actions 執行；未再次嘗試 push。連接設定沒有可切換的 multiAccount，舊 Cherry 認證已無效。需要使用者重新連接 Cherry 帳號，或明確確認更改發佈帳號；不可自行新建 aicmlab repository 或使用失效憑證。
+來源提交 `e8d759d91b90ceed6b6e17da376141ec9ce90595` 已成功上傳，Actions `48195213420` 第 2 次嘗試的 build/deploy 均成功。首次因 Pages 未啟用而停在 configure-pages；連接器的 Pages 設定 API 被 403 拒絕，使用者改選 GitHub Actions 後重跑同一工作流程，沒有重複建立部署。API 確認 build_type=workflow、https_enforced=true、cname=null。
 
-**08:18 最新授權：改在 `aicmlab-kslo` 帳號發佈。** 公開 repository `aicmlab-kslo/artemis-realhit` 已成功建立，metadata 的 push/admin=true，正在准备首次部署。目標改為 `https://aicmlab-kslo.github.io/artemis-realhit/`。Cherry repository 保留原狀，不刪除、不轉移。此決定取代前述帳號不匹配的處理方案。
+本機 TypeScript、61 個單元測試和 `/artemis-realhit/` 靜態建置通過；GitHub CI 的安裝、typecheck/test 與 static build 亦成功。公開 HTTPS 首頁、CSS、JavaScript 及 MediaPipe 模組均 HTTP200；HTTP 首頁以301轉向HTTPS。`/settings` 和 `/history` 回傳404並提供正確的應用程式回退HTML，`/404.html`本身回傳200。已發布 bundle 含 IndexedDB、本機資料庫名稱及全屏鏡頭版本。
 
-最新選擇為 github.io，不設定自訂網域或 DNS，目標網址為 `https://aicmlab-kslo.github.io/artemis-realhit/`。此 repository 是獨立的 Pages 發佈來源，保留 Manus canonical origin 不變。公開快照已備妥，只含 190 個 tracked files，不含舊 Git 歷史、環境檔、node_modules、dist、本機紀錄及日誌；常見 credential prefix 檢查未發現問題。`pnpm check`、61 個單元測試、`/artemis-realhit/` 靜態建置及新增修改的 diff 檢查通過；patches 內的既有 patch 空白維持不變。Actions 從 packageManager 取得 pnpm 10.18.0，先 check/test，再由 configure-pages 取得 base_path，保留 vars.VITE_BASE 覆寫並上傳 dist/public。現有 Manus 網址仍是較舊版本，沒有設定舊址轉址或資料自動遷移。
+公開快照只含190個 tracked files，排除舊Git歷史、環境檔、node_modules、dist、本機紀錄和日誌，常見 credential prefix 檢查未發現問題。Actions 使用 packageManager 鎖定 pnpm10.18.0，保留 configure-pages base_path 和 vars.VITE_BASE；只更新README/TODO/docs不觸發多餘部署。依賴及Actions仍需日後維護，免費託管不等於永久免維護。
+
+**仍待實機核對及改善：** 電話/iPad Safari鏡頭授權、延遲播放流暢度、直接開啟深層頁面、紀錄保存與JSON備份搬移。MediaPipe Lite未更換；normalized x/y角度未還原共同尺度的比例問題尚未修正，真實射箭的定位及計數準確度仍需校準。舊Manus網址未轉址，舊帳號或其他來源的資料不會自動遷移。具體已完成／待完成項目見docs/github-pages.md。
