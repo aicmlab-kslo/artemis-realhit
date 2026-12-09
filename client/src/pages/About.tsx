@@ -198,7 +198,7 @@ export default function About() {
           </div>
 
           <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
-            <div className="flex flex-col justify-center rounded-2xl border border-border/60 bg-background/30 p-5">
+            <div className="flex flex-col rounded-2xl border border-border/60 bg-background/30 p-5">
               <h3 className="text-sm font-semibold tracking-wide text-foreground">{tr("開始前")}</h3>
               <ol className="mt-4 grid gap-4 sm:grid-cols-3">
                 {SETUP.map((step, index) => (
@@ -217,8 +217,8 @@ export default function About() {
 
             <figure className="hidden overflow-hidden rounded-2xl border border-border/60 lg:block">
               <img
-                src={`${IMAGE_BASE}classroom-demo.jpg`}
-                alt={tr("課堂示範：向同學講解即時回看。")}
+                src={`${IMAGE_BASE}range-setup.jpg`}
+                alt={tr("靶場實景：平板架在腳架上，即時回看每一箭。")}
                 loading="lazy"
                 className="h-full w-full object-cover"
               />

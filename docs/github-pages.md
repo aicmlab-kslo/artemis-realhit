@@ -8,7 +8,7 @@
 
 簡體介面沿用繁體原文，於顯示時轉換，不另寫一份字典：`shared/simplified.ts` 的 55 條詞彙與 169 個逐字對照由 OpenCC t2s 按本專案實際字串產生，因此「設定／鏡頭／紀錄」在簡體下為「设置／摄像头／记录」。`<html lang>` 與分頁標題由 `htmlLang()`、`appTitle()` 集中處理，選擇存於 `localStorage` 的 `archery.lang`。轉換只在 `zh-Hans` 生效，繁體、英文、數字、`{變數}` 及既有 IndexedDB 資料不受影響。
 
-「關於」頁的相片由學會提供：Hero 用校內展示，產品段用課堂示範，開發者段用個人照，學會段用班房團體照；全部轉為 JPEG 並限制長邊，總加載量低於 700KB。分節導覽以 `IntersectionObserver` 標示目前段落，`html.about-snap` 只在該頁加入，離開時移除；`prefers-reduced-motion` 下取消對齊與平滑滾動。
+「關於」頁的相片由學會提供：Hero 用校內展示，產品段用靶場實拍，開發者段用個人照，學會段用班房團體照；全部轉為 JPEG 並限制長邊，總加載量低於 700KB。分節導覽以 `IntersectionObserver` 標示目前段落，`html.about-snap` 只在該頁加入，離開時移除；`prefers-reduced-motion` 下取消對齊與平滑滾動。
 
 首次上線來源為 `e8d759d91b90ceed6b6e17da376141ec9ce90595`，由 [Actions 48195213420 的第 2 次嘗試](https://github.com/aicmlab-kslo/artemis-realhit/actions/runs/48195213420)完成。錄影首次來源為 `b461cdfe27a730b992766442f7b981f70f572908`，由 [Actions 48202187595](https://github.com/aicmlab-kslo/artemis-realhit/actions/runs/48202187595)完成。
 

@@ -444,7 +444,7 @@ const EN: Record<string, string> = {
     "Keep the background simple so joint positions are easy to read.",
   "校內展示：以即時回看講解每一支箭的動作。":
     "At a school showcase, explaining each shot with instant replay.",
-  "課堂示範：向同學講解即時回看。": "A classroom demo: explaining instant replay to classmates.",
+  "靶場實景：平板架在腳架上，即時回看每一箭。": "On the range: a tablet on a tripod, replaying every shot.",
   "AI 編程創科學會成員合照。": "AI Coding Makers Lab members.",
   "由射箭隊走到編程。": "From the shooting line to the code.",
   "王芊茹 Cherry Wang": "Cherry Wang",
