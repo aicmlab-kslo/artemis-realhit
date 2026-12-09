@@ -3,6 +3,7 @@ import { tr } from "@/lib/i18n";
 import { AuthGate } from "@/components/archery/AuthGate";
 import { Disclosure } from "@/components/archery/Disclosure";
 import { ProfileManager } from "@/components/archery/ProfileManager";
+import { JointAngleReference } from "@/components/archery/JointAngleReference";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -59,6 +60,9 @@ function SettingsContent() {
   const jointsQuery = trpc.joints.list.useQuery();
   const [rows, setRows] = useState<Row[]>([]);
   const loaded = useRef(false);
+  const [referenceAngleId, setReferenceAngleId] = useState<AngleId>("left_shoulder_line");
+  const [referenceOpen, setReferenceOpen] = useState(false);
+  const referenceRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (loaded.current || !jointsQuery.data) return;
@@ -101,6 +105,12 @@ function SettingsContent() {
 
   const update = (key: string, patch: Partial<Row>) => {
     setRows(previous => previous.map(row => (row.key === key ? { ...row, ...patch } : row)));
+  };
+
+  const showReference = (id: AngleId) => {
+    setReferenceAngleId(id);
+    setReferenceOpen(true);
+    requestAnimationFrame(() => referenceRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
   };
 
   const save = () => {
@@ -178,6 +188,14 @@ function SettingsContent() {
         <p className="text-sm leading-relaxed text-muted-foreground">
           {tr("全部已設定的關節角度均在範圍內，才計入有效練習；任何一個超出範圍即為未達標。")}
         </p>
+        <div ref={referenceRef} className="scroll-mt-20">
+          <JointAngleReference
+            angleId={referenceAngleId}
+            open={referenceOpen}
+            onOpenChange={setReferenceOpen}
+            onAngleChange={setReferenceAngleId}
+          />
+        </div>
         <div className="space-y-4">
           <div className="hidden gap-3 px-1 text-xs text-muted-foreground sm:grid sm:grid-cols-[minmax(0,1fr)_100px_100px_40px]">
             <span>{tr("關節角度")}</span>
@@ -195,9 +213,11 @@ function SettingsContent() {
                 <select
                   value={row.angleId === "none" ? "" : row.angleId}
                   aria-label={tr("關節角度")}
-                  onChange={event =>
-                    update(row.key, { angleId: event.target.value as AngleId | "none" })
-                  }
+                  onChange={event => {
+                    const id = event.target.value as AngleId;
+                    update(row.key, { angleId: id });
+                    setReferenceAngleId(id);
+                  }}
                   className="h-9 w-full rounded-md border border-border/60 bg-background/40 px-2 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
                 >
                   <option value="" disabled>
@@ -222,6 +242,16 @@ function SettingsContent() {
                     ? tr("尚未選擇角度")
                     : tr("鏡頭自動量度")}
                 </span>
+                {row.angleId !== "none" && (
+                  <button
+                    type="button"
+                    className="min-h-11 text-xs font-medium text-target-gold underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
+                    aria-label={tr("查看 {angle} 的位置", { angle: angleLabel(row.angleId) })}
+                    onClick={() => showReference(row.angleId as AngleId)}
+                  >
+                    {tr("查看位置")}
+                  </button>
+                )}
                 {!row.configured && (
                   <span className="flex items-center gap-1 text-xs text-target-gold">
                     <AlertTriangle className="h-3 w-3" />

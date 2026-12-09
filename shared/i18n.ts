@@ -392,6 +392,23 @@ const EN: Record<string, string> = {
   "此檔案不是 Artemis 備份。": "This file is not an Artemis backup.",
   "備份中沒有使用者紀錄。": "The backup contains no user records.",
 
+  "關節位置圖（{count} 種角度）": "Joint location guide ({count} angles)",
+  "關節位置圖：{angle}": "Joint location: {angle}",
+  "角度位置選項": "Angle location choices",
+  "選擇下方角度，查看位置及參考線。肩部及髖部各有兩種角度。":
+    "Choose an angle below to see its lines. Shoulders and hips each have two reference angles.",
+  "面向你：圖右為身體左側。金色線段標示所選角度。":
+    "Front view: body left is on the picture’s right. Gold lines show the selected angle.",
+  "示意圖不代表建議姿勢或角度範圍。": "Illustration only; no suggested posture or range.",
+  "身體右側": "Body right",
+  "身體左側": "Body left",
+  "左食指": "Left index finger",
+  "右食指": "Right index finger",
+  "左腳掌前端": "Left forefoot",
+  "右腳掌前端": "Right forefoot",
+  "查看位置": "View location",
+  "查看 {angle} 的位置": "View location: {angle}",
+
 };
 
 let current: Lang = "zh";
