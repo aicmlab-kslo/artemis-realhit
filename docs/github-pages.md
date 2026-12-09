@@ -2,7 +2,11 @@
 
 本專案可部署為靜態網站。使用 GitHub Free 的公開儲存庫時，GitHub Pages 託管不需要月費；自訂網域的註冊與續約費另計。[1] 射箭紀錄儲存在使用者瀏覽器的 IndexedDB，不需要部署應用程式伺服器或遠端資料庫。
 
-正式網站：[Artemis: RealHit](https://aicmlab-kslo.github.io/artemis-realhit/)。公開原始碼：[aicmlab-kslo/artemis-realhit](https://github.com/aicmlab-kslo/artemis-realhit)。2026 年 12 月 9 日 [Actions 執行 48195213420 的第 2 次嘗試](https://github.com/aicmlab-kslo/artemis-realhit/actions/runs/48195213420)建置及部署成功，部署來源為 `e8d759d91b90ceed6b6e17da376141ec9ce90595`。
+正式網站：[Artemis: RealHit](https://aicmlab-kslo.github.io/artemis-realhit/)。公開原始碼：[aicmlab-kslo/artemis-realhit](https://github.com/aicmlab-kslo/artemis-realhit)。2026 年 12 月 9 日的最新來源為 `315ecfe156ff85c6e5a67a55738827b5f4f606d9`；[Actions 執行 48203358369](https://github.com/aicmlab-kslo/artemis-realhit/actions/runs/48203358369)建置及部署成功。此版預設即時鏡頭與選單收合，中英文說明已精簡，並加入本機手動錄影。
+
+最新 CI 的 TypeScript、123 個測試及靜態建置通過。公開 `index-Cq46Xxj9.js` 與 `index-BREY90HV.css` 的 SHA256 與本機建置一致，首頁與資產均為 HTTP 200。HTTP 301 轉向 HTTPS；設定及歷史頁的 404 回退包含同一最新 bootstrap，路由 manifest 回傳 HTTP 200。
+
+首次上線來源為 `e8d759d91b90ceed6b6e17da376141ec9ce90595`，由 [Actions 48195213420 的第 2 次嘗試](https://github.com/aicmlab-kslo/artemis-realhit/actions/runs/48195213420)完成。錄影首次來源為 `b461cdfe27a730b992766442f7b981f70f572908`，由 [Actions 48202187595](https://github.com/aicmlab-kslo/artemis-realhit/actions/runs/48202187595)完成。
 
 Pages API 確認 `build_type=workflow`、`https_enforced=true`、`cname=null`。實測 HTTPS 首頁、CSS、JavaScript 和 MediaPipe 模組均回傳 HTTP 200；HTTP 首頁以 301 導向相同 HTTPS 網址，TLS 驗證正常。`/settings` 與 `/history` 回傳 404 並提供包含正確資源路徑的應用程式回退 HTML；`/404.html` 本身回傳 200。
 
@@ -156,14 +160,14 @@ GitHub Pages 會在請求不存在的頁面時顯示自訂 `404.html`。[14] 本
 
 ## 9. 發布檢查清單
 
-以下清單用於正式發布及每次更換網域。已勾選的項目為本次已核對內容，其餘待實際發佈完成；自訂 DNS、TXT 驗證、根網域與 www 互轉本次不適用。
+以下清單用於正式發布及每次更換網域。已勾選的項目為已核對內容，其餘仍待實機或資料遷移核對；自訂 DNS、TXT 驗證、根網域與 www 互轉本次不適用。
 
 - [x] 使用者已確認改用 `aicmlab-kslo`，公開儲存庫 `aicmlab-kslo/artemis-realhit` 已建立，目標為該帳號的 github.io 網址。
-- [x] TypeScript、61 個單元測試和 `/artemis-realhit/` 靜態建置通過；index.html 的資源路徑正確，404.html 與首頁一致，未載入開發日誌 script。
+- [x] 最新 CI 的 TypeScript、123 個測試和 `/artemis-realhit/` 靜態建置通過；index.html 的資源路徑正確，404.html 與首頁一致，未載入開發日誌 script。
 - [x] 原始碼已成功上傳，Pages 已啟用；新 repository 的 Git 寫入已實際成功，不只核對 metadata。
 - 自訂網域、DNS 管理權限與網域續約：本次不適用。
 - [ ] 已從舊來源匯出 JSON 備份，確認檔案可讀，並保留至新來源還原完成。
-- [x] 公開快照只含目前 190 個 tracked files，排除舊 Git 歷史、環境檔、runtime 日誌與本機資料；常見 credential prefix 檢查未發現問題，公開儲存庫可使用免費 Pages。
+- [x] 首次公開快照含 190 個 tracked files，排除舊 Git 歷史、環境檔、runtime 日誌與本機資料；常見 credential prefix 檢查未發現問題，公開儲存庫可使用免費 Pages。
 - [x] **Settings → Pages → Source** 已選 **GitHub Actions**，API 確認 `build_type=workflow`；`github-pages` 環境已成功部署 `main`。
 - [x] HTTPS 已強制啟用（`https_enforced=true`）；HTTPS 請求通過 TLS 驗證，HTTP 以 301 導向 HTTPS。
 - [x] 已發布資源的基底路徑為 `/artemis-realhit/`，與實際網址一致。
@@ -174,9 +178,13 @@ GitHub Pages 會在請求不存在的頁面時顯示自訂 `404.html`。[14] 本
 - [ ] 直接開啟及重新整理設定頁、歷史頁均能顯示；已接受並記錄深層路由仍回傳 HTTP 404 的限制。
 - [ ] 已在實際使用的電話、iPad 直向／橫向及電腦測試鏡頭授權；每次開鏡頭預設全屏，沒有半屏側欄，數字與小型控制列不重疊，返回原有折疊設定及停止鏡頭正常。
 - [ ] 已測試完整畫面與裁切填滿、即時骨架及角度顯示、延遲影像，以及射箭紀錄和重新載入後的資料保存；不同裝置取景比例的黑邊是保留完整影像所需，不應用拉伸消除。
+- [ ] 已在 iPad Safari 及 Chromium 實機測試開始／停止／下載／清除錄影；檔案可播放，格式與副檔名一致，沒有聲音或骨架疊圖。
+- [ ] 錄影切換設定／歷史後可等候完成並下載；最大時長及容量停止可下載完整影片。將瀏覽器置於背景、鎖屏及旋轉裝置時另作核對。
 - [ ] 在新網址可匯出備份；更換來源時，已匯入舊 JSON 並核對使用者資料與射箭紀錄。
 - [ ] 如需舊 `manus.space` 轉址或遷移通知，另行設定並測試；目前明確保留原站，不自動轉址。
 - [ ] 對外連結與 QR code 已更新為主要 HTTPS 網址；已確認沒有仍宣稱已遷移、卻指向舊站的入口。
+
+錄影目前已通過 46 個控制器測試；UI 預設值使用 SSR／fake-hook 測試，並非原生瀏覽器錄影測試。真實 Safari 及 Chromium 錄影尚未核對。行動瀏覽器背景處理可能暫停錄影或延後最後資料，關閉提示亦可能被略過。
 
 ### 偵測與角度的待處理問題
 
@@ -199,6 +207,12 @@ DNS 檢查與憑證建立是不同階段。先按官方等待指引觀察，再�
 ### 換網域、換瀏覽器或換裝置後沒有紀錄
 
 新來源或新瀏覽器無法直接存取舊 IndexedDB。請在仍可存取舊資料的瀏覽器匯出備份，再到新網址匯入。若原瀏覽器資料已被刪除且沒有備份，GitHub Pages 不會保存可供還原的射箭資料副本。[6]
+
+### 重開網站後，箭數與影片是否仍在
+
+同一裝置、瀏覽器及網址的箭數、角度快照和使用者設定保存在 IndexedDB；網站更新不會主動清除。翌日「今日」由零開始，前一天的資料仍在歷史。清除網站資料、私密模式或瀏覽器自動清理可能移除紀錄，重要資料應匯出 JSON 備份。
+
+錄影只在記憶體，不上傳，也不包含於 JSON 備份。頁內切換設定或歷史仍保留影片；關閉或重新整理網站後，未下載影片會消失。錄影操作為開始、停止、下載，下載後須確認檔案已保存至裝置。
 
 ### 如何更新網站
 
