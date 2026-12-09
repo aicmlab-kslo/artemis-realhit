@@ -208,7 +208,7 @@ GitHub 來源 `ff4bfb50f7409f669f24a84d77745a62c162bbc3` 由 Actions `4821856418
 - 品牌圖示需有清楚邊界與內距，於頁首、登入頁及瀏覽器分頁都保持可辨認。
 - 只調整圖示呈現，不改品牌標誌的圖形、顏色或名稱。
 
-**狀態：實作及本機檢查完成，待確認公開更新。** 由原始 PNG 產生 `client/public/logo-icon.png`（512×512）：淺色圓形底盤、四邊 16% 內距，圖案不再貼邊。`Wordmark` 改用本地檔案並加 1px 淺色描邊，頁首由 36px 增至 40px；`index.html` 的 favicon 與 apple-touch-icon 同步改用該檔，並以 `%BASE_URL%` 保持 GitHub Pages 子路徑正確。建置輸出確認 `dist/public/logo-icon.png` 存在，首頁連結為 `/artemis-realhit/logo-icon.png`。未進行瀏覽器或實機視覺核對。
+**狀態：2026 年 12 月 9 日公開更新完成。** 由原始 PNG 產生 `client/public/logo-icon.png`（512×512）：淺色圓形底盤、四邊 16% 內距，圖案不再貼邊。`Wordmark` 改用本地檔案並加 1px 淺色描邊，頁首由 36px 增至 40px；`index.html` 的 favicon 與 apple-touch-icon 同步改用該檔，並以 `%BASE_URL%` 保持 GitHub Pages 子路徑正確。建置輸出確認 `dist/public/logo-icon.png` 存在，首頁連結為 `/artemis-realhit/logo-icon.png`。來源 `6d94dc7ec3d2c222b05f4b331e19533c834778ad` 由 Actions `48232551173` 成功部署；公開 `logo-icon.png` 回傳 HTTP 200，SHA256 與本機建置一致，首頁 favicon 及 apple-touch-icon 均指向該檔。未進行瀏覽器或實機視覺核對。
 
 ## 24. 簡體中文介面
 - 介面語言新增簡體中文，與繁體中文及英文並列，切換後即時套用並記住選擇。
@@ -216,6 +216,6 @@ GitHub 來源 `ff4bfb50f7409f669f24a84d77745a62c162bbc3` 由 Actions `4821856418
 - 簡體用語按中國大陸習慣（例如「設定」→「设置」、「鏡頭」→「摄像头」、「紀錄」→「记录」），非只換字形。
 - 既有繁體及英文介面、資料庫、角度計算及已儲存紀錄不受影響。
 
-**狀態：實作及本機檢查完成，待確認公開更新。** 新增 `shared/simplified.ts`：55 條詞彙對照加 169 個逐字對照，由 OpenCC t2s 按本專案實際介面文字產生，只打包用到的字。`tr()` 在 `zh-Hans` 時轉換繁體原文；`htmlLang()`、`appTitle()` 集中處理 `<html lang>` 與分頁標題；`LangSwitch` 改為繁／简／EN，圖示在小螢幕隱藏以保持寬度；`readStoredLang()` 接受 `zh-Hans`。字體加入 Noto Sans SC 作簡體後備。
+**狀態：2026 年 12 月 9 日公開更新完成。** 新增 `shared/simplified.ts`：55 條詞彙對照加 169 個逐字對照，由 OpenCC t2s 按本專案實際介面文字產生，只打包用到的字。`tr()` 在 `zh-Hans` 時轉換繁體原文；`htmlLang()`、`appTitle()` 集中處理 `<html lang>` 與分頁標題；`LangSwitch` 改為繁／简／EN，圖示在小螢幕隱藏以保持寬度；`readStoredLang()` 接受 `zh-Hans`。字體加入 Noto Sans SC 作簡體後備。
 
-新增 8 個測試：語言清單與標籤、詞彙及插值轉換、英文與數字不變、英文對照表全部 key 無殘留繁體字、16 個關節名稱、重複轉換穩定、關節圖以簡體渲染、簡體分頁標題。`pnpm check`、全部 155 個測試及 `/artemis-realhit/` 靜態建置通過。未進行瀏覽器或實機測試。
+新增 8 個測試：語言清單與標籤、詞彙及插值轉換、英文與數字不變、英文對照表全部 key 無殘留繁體字、16 個關節名稱、重複轉換穩定、關節圖以簡體渲染、簡體分頁標題。`pnpm check`、全部 155 個測試及 `/artemis-realhit/` 靜態建置通過，CI 亦執行同一批測試。公開 `index-fm_Cz5uX.js` 與 `index-u6RcoqUq.css` 的 SHA256 與本機建置一致，首頁及資產回傳 HTTP 200。未進行瀏覽器或實機測試，三種語言的實際字型與換行仍需在裝置核對。
