@@ -1,5 +1,6 @@
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import About from "@/pages/About";
 import DayDetail from "@/pages/DayDetail";
 import HistoryPage from "@/pages/History";
 import Login from "@/pages/Login";
@@ -54,14 +55,20 @@ function SavedRecordingControls() {
   );
 }
 
-function Router() {
-  // 訂閱介面語言：切換時整個路由樹重新繪製（連頁面內容一齊轉）。
+/** 語言與分頁標題：跟隨目前路由，設定頁以外的頁面用同一個標題。 */
+function DocumentMeta() {
   const { lang } = useI18n();
+  const [location] = useLocation();
 
   useEffect(() => {
     document.documentElement.lang = htmlLang(lang);
-    document.title = appTitle(lang);
-  }, [lang]);
+    document.title = location.startsWith("/about") ? tr("關於 Artemis: RealHit") : appTitle(lang);
+  }, [lang, location]);
+
+  return null;
+}
+
+function Router() {
 
   // 全部路由都無條件註冊；登入與否由頁面入面嘅 <AuthGate> 處理，
   // 唔會因為 auth 仲載緊而跌入 404 分支。
@@ -70,6 +77,7 @@ function Router() {
 
   return (
     <WouterRouter base={base || undefined}>
+      <DocumentMeta />
       <CameraRecordingProvider>
       <Switch>
       <Route path={"/login"} component={Login} />
@@ -77,6 +85,7 @@ function Router() {
       <Route path={"/settings"} component={SettingsPage} />
       <Route path={"/history"} component={HistoryPage} />
       <Route path={"/history/:date"} component={DayDetail} />
+      <Route path={"/about"} component={About} />
       <Route path={"/"} component={Today} />
       {/* Final fallback route */}
         <Route component={NotFound} />

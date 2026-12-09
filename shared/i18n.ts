@@ -411,6 +411,60 @@ const EN: Record<string, string> = {
   "查看位置": "View location",
   "查看 {angle} 的位置": "View location: {angle}",
 
+  "關於": "About",
+  "關於 Artemis: RealHit": "About Artemis: RealHit",
+  "頁面章節": "Page sections",
+  "產品": "Product",
+  "開發者": "Developer",
+  "學會": "Society",
+  "令每一支箭，都算數。令每一位運動員的努力，都不白費。":
+    "So that every athlete's effort is not wasted.",
+  "開始練習": "Start practising",
+  "查看功能": "See the features",
+  "射完一支箭，三個答案。": "One arrow, three answers.",
+  "由開鏡頭到記錄，全程免手動；影像只在你的裝置上處理。":
+    "From camera to record without touching a button; video is processed on your device only.",
+  "即時鏡頭回看": "Instant replay",
+  "射完即看，延遲秒數可調，不必走過去按錄影。":
+    "Watch each shot seconds later. Set the delay and never walk over to record.",
+  "關節角度判定": "Joint-angle check",
+  "16 個可選關節角度，自訂可接受範圍；全部在範圍內才算有效。":
+    "16 selectable joint angles with ranges you set; all in range means effective.",
+  "有效箭數記錄": "Effective-arrow log",
+  "每日與每月自動累計，歷史可逐支查看角度。":
+    "Daily and monthly totals, with every arrow's angles kept in history.",
+  "開始前": "Before you start",
+  "手機或平板": "Phone or tablet",
+  "用瀏覽器開啟，毋須安裝或註冊。": "Open it in a browser — no install, no sign-up.",
+  "腳架": "Tripod",
+  "放在側面並與你成一直線，拍到上半身與拉弦手。":
+    "Place it to your side, in line with you, framing your upper body and draw hand.",
+  "避免背面干擾": "Clear background",
+  "背景保持簡單，讓關節位置容易辨認。":
+    "Keep the background simple so joint positions are easy to read.",
+  "校內展示：以即時回看講解每一支箭的動作。":
+    "At a school showcase, explaining each shot with instant replay.",
+  "由射箭隊走到編程。": "From the shooting line to the code.",
+  "王芊茹 Cherry Wang": "Cherry Wang",
+  "AI Coding Makers LAB 主席": "Chair, AI Coding Makers LAB",
+  "學校射箭隊隊長": "School archery team captain",
+  "香港青少年射箭集訓隊成員": "Hong Kong youth archery squad member",
+  "射箭的實際動作與體感並不一致。以為練習多就夠，後來發現箭數多，不等於練對了動作。":
+    "What a shot feels like and what my body actually does are two different things. I thought more arrows meant progress, until I saw that volume does not mean practising the right movement.",
+  "由構思、設計到實作由我完成。即時回看沿用前屆幹事留下的雛形，再按實際練習需要重做與擴充。":
+    "I took it from idea and design to a working build. Instant replay began as a prototype left by the previous committee; I rebuilt and extended it around real practice needs.",
+  "AI 編程創科學會": "AI Coding Makers Lab",
+  "HKMA K S Lo College 香港管理專業協會羅桂祥中學": "HKMA K S Lo College",
+  "以生成式 AI 為協同工具，降低編程的技術門檻，引導學生由科技的用家變成創造者。":
+    "Generative AI as a co-working tool, lowering the barrier to coding and turning students from users of technology into makers.",
+  "成立": "Founded",
+  "項目": "Project",
+  "聯絡": "Contact",
+  "在室內靶場練習的一箭。": "A shot at the indoor range.",
+  "準備好，就射第一箭。": "Ready when you are.",
+  "開鏡頭、選角度、填範圍，其餘交給畫面。":
+    "Start the camera, pick your angles, set the ranges — the screen does the rest.",
+
 };
 
 let current: Lang = "zh";

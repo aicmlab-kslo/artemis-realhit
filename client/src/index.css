@@ -139,6 +139,15 @@
     font-variant-numeric: tabular-nums;
     letter-spacing: 0.01em;
   }
+
+  /* 產品頁主標語：窄身大寫，行距收緊。 */
+  .hero-display {
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 0.92;
+    letter-spacing: -0.005em;
+    text-transform: uppercase;
+  }
 }
 
 @layer components {

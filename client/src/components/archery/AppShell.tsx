@@ -1,10 +1,8 @@
 import { Button } from "@/components/ui/button";
 import { useStoreSnapshot } from "@/lib/localClient";
 import { cn } from "@/lib/utils";
-import { tr, useI18n } from "@/lib/i18n";
-import { appTitle, htmlLang } from "@shared/i18n";
-import { useEffect } from "react";
-import { Camera, History, Settings2, Users } from "lucide-react";
+import { tr } from "@/lib/i18n";
+import { Camera, History, Info, Settings2, Users } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 import { LangSwitch } from "./LangSwitch";
@@ -14,18 +12,13 @@ const NAV_ITEMS = [
   { href: "/", key: "今日" },
   { href: "/history", key: "歷史" },
   { href: "/settings", key: "設定" },
+  { href: "/about", key: "關於" },
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {
   const [location] = useLocation();
-  const { lang } = useI18n();
   const { profiles, activeId } = useStoreSnapshot();
   const activeName = profiles.find(profile => profile.id === activeId)?.name ?? "";
-
-  useEffect(() => {
-    document.documentElement.lang = htmlLang(lang);
-    document.title = appTitle(lang);
-  }, [lang]);
 
   const isActive = (href: string) =>
     href === "/" ? location === "/" : location.startsWith(href);
@@ -89,6 +82,8 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <Camera className="h-5 w-5" />
               ) : item.href === "/history" ? (
                 <History className="h-5 w-5" />
+              ) : item.href === "/about" ? (
+                <Info className="h-5 w-5" />
               ) : (
                 <Settings2 className="h-5 w-5" />
               )}

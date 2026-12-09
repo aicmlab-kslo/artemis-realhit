@@ -4,6 +4,8 @@
 
 本機模式無帳號，不需要應用程式伺服器。所有紀錄保存在使用者瀏覽器的 IndexedDB，一部裝置可選擇多位本機使用者。更換裝置、瀏覽器或網域前，請先匯出 JSON 備份。
 
+「關於」頁整理產品功能、開發者與學會資料，可從頁首或手機底部導覽進入。
+
 每次開啟鏡頭均使用即時全屏畫面。電話、iPad 和電腦的控制及設定選單預設收起；介面提供精簡繁體書面語、簡體中文和英文，頁首可即時切換。影像上的小型控制列可切換延遲回顧、開關角度、選擇完整／裁切填滿、錄影、返回設定及關閉鏡頭。完整模式保留整個取景，不會拉伸影像。
 
 ## 本機錄影
@@ -29,7 +31,7 @@ pnpm build:static   # 靜態檔案輸出到 dist/public
 ## 專案結構
 
 ```text
-client/src/pages/                 Today／Settings／History／DayDetail
+client/src/pages/                 Today／Settings／History／DayDetail／About
 client/src/components/archery/    鏡頭、計數、折疊及本機使用者管理
 client/src/lib/localStore.ts      IndexedDB、統計及 JSON 備份
 client/src/lib/localClient.ts     本機資料 hooks，取代網絡請求
