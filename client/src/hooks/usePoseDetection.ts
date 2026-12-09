@@ -107,15 +107,15 @@ function describeCameraError(error: unknown): string {
   switch (name) {
     case "NotAllowedError":
     case "SecurityError":
-      return tr("未取得鏡頭權限。請在瀏覽器允許使用鏡頭，然後重新開啟。");
+      return tr("請允許瀏覽器使用鏡頭，再試一次。");
     case "NotFoundError":
     case "OverconstrainedError":
-      return tr("找不到可用的鏡頭。請檢查鏡頭是否已連接，或是否被其他程式佔用。");
+      return tr("找不到鏡頭，請檢查連接。");
     case "NotReadableError":
-      return tr("無法讀取鏡頭（可能被其他程式使用）。請關閉該程式後再試。");
+      return tr("鏡頭可能被其他程式使用，請關閉後重試。");
     default: {
       const message = (error as Error)?.message ?? tr("未知錯誤");
-      return tr("無法啟動鏡頭偵測：{message}。若為模型載入失敗，請檢查網絡能否連線至 cdn.jsdelivr.net 與 storage.googleapis.com。", { message });
+      return tr("無法啟動鏡頭：{message}。請檢查網絡後重試。", { message });
     }
   }
 }
@@ -132,7 +132,7 @@ export function usePoseDetection({ videoRef, angleIds, onFrame, onAngles, side }
   const [status, setStatus] = useState<DetectorStatus>("idle");
   const [error, setError] = useState<string | null>(null);
   const [frame, setFrame] = useState<FrameInfo | null>(null);
-  /** 鏡頭串流：延遲鏡頭（MediaRecorder）要用同一個串流錄影。 */
+  /** 原始鏡頭串流供獨立錄影使用；Delay Cam 保持畫面緩衝。 */
   const [stream, setStream] = useState<MediaStream | null>(null);
 
   const landmarkerRef = useRef<PoseLandmarker | null>(null);

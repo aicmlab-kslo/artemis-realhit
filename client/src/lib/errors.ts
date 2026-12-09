@@ -11,7 +11,7 @@ export function errorMessage(
 ): string {
   // 本機模式：錯誤係普通 Error，直接顯示入面嘅中文訊息。
   if (error instanceof Error && !(error instanceof TRPCClientError)) {
-    return error.message.trim().length > 0 ? error.message : fallback;
+    return error.message.trim().length > 0 ? tr(error.message) : fallback;
   }
   if (!(error instanceof TRPCClientError)) return fallback;
 

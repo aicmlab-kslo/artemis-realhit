@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { dictionary, setLang, tr } from "./i18n";
+import { SENSITIVITY_LABELS } from "./autoShot";
 
 describe("i18n", () => {
   it("預設回傳繁體中文原文", () => {
@@ -29,6 +30,15 @@ describe("i18n", () => {
     for (const key of keys) {
       expect(key.trim().length).toBeGreaterThan(0);
       expect(table[key].trim().length).toBeGreaterThan(0);
+    }
+  });
+
+  it("所有靈敏度選項都有英文對照", () => {
+    const table = dictionary();
+    for (const label of Object.values(SENSITIVITY_LABELS)) {
+      expect(table[label], label).toBeTruthy();
+      expect(table[label], label).not.toMatch(/[\u3400-\u9fff]/);
+      expect(label).not.toContain("最穩陣");
     }
   });
 

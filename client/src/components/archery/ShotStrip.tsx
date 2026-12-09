@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import { formatAngle } from "@shared/date";
 import type { ShotRecord } from "@shared/domain";
 
-/** 香港時區嘅時間，例如 14:03:27。 */
+/** 香港時區的時間，例如 14:03:27。 */
 export function shotTimeLabel(iso: string): string {
   return new Date(iso).toLocaleTimeString("en-GB", {
     hour: "2-digit",
@@ -17,18 +17,18 @@ export function shotTimeLabel(iso: string): string {
 function shotSummary(shot: ShotRecord): string {
   const parts = shot.angles.map(
     angle =>
-      `${angle.jointName} ${formatAngle(angle.angle)}°（${formatAngle(angle.minAngle)}–${formatAngle(angle.maxAngle)}°）${angle.inRange ? "✓" : "✗"}`,
+      `${tr(angle.jointName)} ${formatAngle(angle.angle)}°（${formatAngle(angle.minAngle)}–${formatAngle(angle.maxAngle)}°）${angle.inRange ? "✓" : "✗"}`,
   );
   const how = shot.source === "auto" ? tr("鏡頭自動偵測") : tr("手動輸入");
-  return `${shot.isSuccess ? tr("有效練習") : "fail"} · ${how} · ${parts.join(" · ")}`;
+  return `${shot.isSuccess ? tr("有效練習") : tr("未達標")} · ${how} · ${parts.join(" · ")}`;
 }
 
-/** 箭孔詳情：時間、來源、每個關節嘅角度與判定。 */
+/** 箭孔詳情：時間、來源、各關節的角度與判定。 */
 export function ShotAngleDetails({ shot }: { shot: ShotRecord }) {
   return (
     <>
       <p className="font-medium text-foreground">
-        {shot.isSuccess ? `${tr("有效練習")} ✓` : `fail ✗`}
+        {shot.isSuccess ? `${tr("有效練習")} ✓` : `${tr("未達標")} ✗`}
         <span className="numeral ml-2 text-xs font-normal text-muted-foreground">
           {shotTimeLabel(shot.shotAt)}
         </span>
@@ -40,7 +40,7 @@ export function ShotAngleDetails({ shot }: { shot: ShotRecord }) {
       <ul className="mt-1.5 space-y-0.5 text-xs leading-relaxed">
         {shot.angles.map(angle => (
           <li key={angle.jointName} className={angle.inRange ? "text-foreground" : "text-fail"}>
-            {angle.jointName} {formatAngle(angle.angle)}°（{formatAngle(angle.minAngle)}–
+            {tr(angle.jointName)} {formatAngle(angle.angle)}°（{formatAngle(angle.minAngle)}–
             {formatAngle(angle.maxAngle)}°）{angle.inRange ? "✓" : `✗ ${tr("超出範圍")}`}
           </li>
         ))}
@@ -50,8 +50,8 @@ export function ShotAngleDetails({ shot }: { shot: ShotRecord }) {
 }
 
 /**
- * 一粒「箭孔」：命中 = 金色實心；fail = 空心加交叉。
- * 用 Popover 而唔用 Tooltip：觸控裝置（手機、iPad）撳一下就會彈出角度，桌面點按同樣有效。
+ * 箭孔：有效練習為金色實心，未達標為空心交叉。
+ * 點按 Popover 可在觸控裝置及桌面查看角度。
  */
 function ArrowHole({ index, shot }: { index: number; shot: ShotRecord }) {
   const label = tr("第 {index} 支箭", { index: index + 1 });
@@ -121,7 +121,7 @@ export function ShotStrip({ shots }: { shots: ShotRecord[] }) {
             <span className="absolute left-1/2 top-1/2 h-[1.5px] w-2 -translate-x-1/2 -translate-y-1/2 rotate-45 bg-fail" />
             <span className="absolute left-1/2 top-1/2 h-[1.5px] w-2 -translate-x-1/2 -translate-y-1/2 -rotate-45 bg-fail" />
           </span>
-          fail
+          {tr("未達標")}
         </span>
         <span>{tr("點按箭孔即可查看該支箭的角度。")}</span>
       </div>

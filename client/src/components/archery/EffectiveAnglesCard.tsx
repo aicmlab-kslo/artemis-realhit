@@ -12,10 +12,7 @@ type JointStat = {
   maxAngle: number;
 };
 
-/**
- * 「有效練習箭的角度」：只統計今日**有效練習**嘅箭，
- * 每個關節顯示平均角度同最近一支嘅讀數，令射手睇得到「達標嘅時候，角度係點」。
- */
+/** 僅統計今日有效練習箭，顯示各關節的平均角度及最近讀數。 */
 export function EffectiveAnglesCard({ shots }: { shots: ShotRecord[] }) {
   const effective = shots.filter(shot => shot.isSuccess);
   const stats = new Map<string, JointStat>();
@@ -52,14 +49,14 @@ export function EffectiveAnglesCard({ shots }: { shots: ShotRecord[] }) {
       <CardContent className="space-y-3">
         {rows.length === 0 ? (
           <p className="text-sm leading-relaxed text-muted-foreground">
-            {tr("今日暫時未有有效練習的箭，所以未有點樣達標的角度可以參考。")}
+            {tr("今日尚無有效練習箭的角度紀錄。")}
           </p>
         ) : (
           <ul className="space-y-2.5">
             {rows.map(row => (
               <li key={row.jointName} className="rounded-xl border border-border/60 bg-background/40 px-3 py-2.5">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                  <span className="text-sm font-medium text-foreground">{row.jointName}</span>
+                  <span className="text-sm font-medium text-foreground">{tr(row.jointName)}</span>
                   <span className="numeral text-xs text-muted-foreground">
                     {tr("有效 {count} 支 · 平均 {avg}°", {
                       count: row.count,

@@ -1,1 +1,1 @@
-{"routes":[{"path":"/","title":"今日"},{"path":"/history","title":"歷史紀錄"},{"path":"/history/:date","title":"一日紀錄"},{"path":"/settings","title":"關節 range 設定"},{"path":"/login","title":"登入"}]}
+{"routes":[{"path":"/","title":"今日"},{"path":"/history","title":"歷史紀錄"},{"path":"/history/:date","title":"一日紀錄"},{"path":"/settings","title":"關節範圍設定"},{"path":"/login","title":"本機使用者"}]}

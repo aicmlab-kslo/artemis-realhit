@@ -56,12 +56,11 @@ function DayRow({ day }: { day: DayTotals }) {
       <div>
         <div className="text-sm font-medium text-foreground">{formatDateLabel(day.date)}</div>
         <div className="numeral mt-0.5 text-xs text-muted-foreground">
-          {tr("共 {total} 支 · 有效 {success} · fail {fail}", {
-          total: day.total,
-          success: day.success,
-          fail: day.fail,
+          {tr("共 {total} 支 · 有效 {success} · 未達標 {fail}", {
+            total: day.total,
+            success: day.success,
+            fail: day.fail,
           })}
-
         </div>
       </div>
       <div className="flex items-center gap-3">
@@ -148,8 +147,7 @@ function HistoryContent() {
 
       <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border/60 bg-card/40 px-3 py-2.5">
         <label htmlFor="jump-date" className="text-sm text-muted-foreground">
-          {tr("跳去某一日")}
-
+          {tr("選擇日期")}
         </label>
         <Input
           id="jump-date"
@@ -163,16 +161,12 @@ function HistoryContent() {
             if (isValidDateString(value)) navigate(`/history/${value}`);
           }}
         />
-        <span className="text-xs leading-relaxed text-muted-foreground">
-          {tr("所有紀錄都保存在伺服器，可直接選擇日期查看當天每一支箭。")}
-
-        </span>
       </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <SummaryTile label={tr("近 {days} 日總箭數", { days })} value={totals.total} />
         <SummaryTile label={tr("有效練習")} value={totals.success} tone="success" />
-        <SummaryTile label="fail" value={totals.fail} tone="fail" />
+        <SummaryTile label={tr("未達標")} value={totals.fail} tone="fail" />
         <SummaryTile
           label={tr("成功率")}
           value={totals.total > 0 ? formatRate(totals.successRate) : "—"}
@@ -184,8 +178,7 @@ function HistoryContent() {
         <CardHeader className="pb-2">
           <CardTitle className="text-base">{tr("逐日箭數")}</CardTitle>
           <p className="text-xs text-muted-foreground">
-            {tr("金色 = 有效練習，紅色 = fail（同一天疊加計算）")}
-
+            {tr("金色：有效練習；紅色：未達標。")}
           </p>
         </CardHeader>
         <CardContent>
@@ -213,13 +206,12 @@ function HistoryContent() {
 
         <Card className="border-border/70 bg-card/60 lg:self-start">
           <CardHeader className="pb-3">
-            <CardTitle className="text-base">{tr("最常 out of range")}</CardTitle>
+            <CardTitle className="text-base">{tr("最常超出範圍")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
             {jointOutOfRange.length === 0 && (
               <p className="text-sm leading-relaxed text-muted-foreground">
-                {tr("近 {days} 日沒有關節角度出界，繼續保持。", { days })}
-
+                {tr("近 {days} 日沒有關節角度超出範圍。", { days })}
               </p>
             )}
             {jointOutOfRange.map(item => (
@@ -227,16 +219,10 @@ function HistoryContent() {
                 key={item.jointName}
                 className="flex items-center justify-between rounded-lg border border-border/60 bg-background/30 px-3 py-2 text-sm"
               >
-                <span className="text-foreground">{item.jointName}</span>
+                <span className="text-foreground">{tr(item.jointName)}</span>
                 <span className="numeral text-fail">{tr("{count} 支", { count: item.count })}</span>
               </div>
             ))}
-            {jointOutOfRange.length > 0 && (
-              <p className="pt-1 text-xs leading-relaxed text-muted-foreground">
-                {tr("這個數字可以幫你看出哪個關節最需要調整或再加練習。")}
-
-              </p>
-            )}
           </CardContent>
         </Card>
       </div>

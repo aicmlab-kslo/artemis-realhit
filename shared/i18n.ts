@@ -1,16 +1,15 @@
 /**
  * 介面語言：繁體中文（書面語）／English。
  *
- * 設計：`tr("繁體中文原文")` 直接以中文原文做 key，英文查對照表。
- * 好處是程式碼入面永遠睇得到實際文案，漏翻譯時會自動回落中文，
- * 唔會出現空白或者「key」字串。
+ * `tr("繁體中文原文")` 以中文原文作為 key，英文使用對照表。
+ * 缺少翻譯時回傳中文原文，避免出現空白或代號。
  */
 
 export type Lang = "zh" | "en";
 
 export const LANGS: Lang[] = ["zh", "en"];
 
-/** 語言選單顯示名（各自用自己嘅語言寫，唔應該翻譯）。 */
+/** 語言選單名稱以各自語言顯示，不翻譯。 */
 export const LANG_LABELS: Record<Lang, string> = {
   zh: "繁體中文",
   en: "English",
@@ -78,13 +77,13 @@ const EN: Record<string, string> = {
   "偵測信心": "Detection confidence",
   "儲存設定": "Save settings",
   "其他位置": "Elsewhere",
-  "即時畫面": "Live view",
+  "即時畫面": "Live",
   "右肘關節": "Right elbow",
   "右膝關節": "Right knee",
   "啟動中…": "Starting…",
   "左肘關節": "Left elbow",
   "左膝關節": "Left knee",
-  "延遲回顧": "Delayed review",
+  "延遲回顧": "Delay",
   "延遲秒數": "Delay (seconds)",
   "建立帳號": "Create account",
   "手動輸入": "Manual entry",
@@ -306,6 +305,93 @@ const EN: Record<string, string> = {
   "切換至即時畫面": "Switch to live view",
   "切換至延遲回顧": "Switch to delayed view",
 
+  "已匯入 {count} 位使用者的紀錄。": "Imported records for {count} user(s).",
+  "紀錄僅儲存於本機，不會上傳。換機或清除瀏覽器資料前，請先匯出備份。":
+    "Records stay on this device and are not uploaded. Export a backup before changing devices or clearing browser data.",
+  "此使用者的所有關節設定及箭數紀錄將一併刪除，無法復原。":
+    "All joint settings and arrow records for this user will be deleted. This cannot be undone.",
+  "今日尚無有效練習箭的角度紀錄。": "No effective arrow angles recorded today yet.",
+  "未設定": "Not set",
+  "未達標": "Fail",
+  "無法載入紀錄，請重試。": "Could not load the records. Please try again.",
+  "已計一支：{joints} 超出範圍。": "Arrow recorded: {joints} out of range.",
+  "請先在「設定」選擇關節角度，未記錄此箭。":
+    "Choose joint angles in Settings first. This arrow was not recorded.",
+  "已設定鏡頭量度角度。": "Camera angles assigned.",
+  "尚未設定關節範圍，暫用 0–180°。": "Joint ranges not set yet. Using 0–180° for now.",
+  "刪除今日第 {index} 支箭（{result}）後無法復原。":
+    "Deleting today's arrow {index} ({result}) cannot be undone.",
+  "關節範圍": "Joint ranges",
+  "請設定各關節的角度上下限。": "Set the minimum and maximum angles for each joint.",
+  "修改關節與範圍": "Edit joints & ranges",
+  "已儲存，之後記錄的箭將使用新範圍。": "Saved. New arrows will use the updated range.",
+  "每個關節均須選擇一個角度。": "Choose an angle for every joint.",
+  "無法載入關節設定，暫停修改以保留原有設定。請重試。":
+    "Could not load joint settings. Editing is disabled to preserve your settings. Please try again.",
+  "關節角度與可接受範圍": "Joint angles and acceptable range",
+  "全部已設定的關節角度均在範圍內，才計入有效練習；任何一個超出範圍即為未達標。":
+    "An arrow counts as effective practice only when all configured joint angles are in range; any angle out of range means fail.",
+  "最多 12 個關節角度。變更只影響新紀錄，既有紀錄保留原有範圍。":
+    "Up to 12 joint angles. Changes only affect new records; existing records keep their original ranges.",
+  "共 {total} 支 · 有效 {success} · 未達標 {fail}": "{total} total · {success} effective · {fail} fail",
+  "選擇日期": "Choose a date",
+  "金色：有效練習；紅色：未達標。": "Gold: effective; red: fail.",
+  "最常超出範圍": "Most frequent out of range",
+  "近 {days} 日沒有關節角度超出範圍。": "No joint angles out of range in the last {days} days.",
+
+  "開始錄影": "Start recording",
+  "停止錄影": "Stop recording",
+  "錄影中 {time}": "Recording {time}",
+  "正在完成錄影…": "Finishing recording…",
+  "下載影片": "Download video",
+  "清除影片": "Clear video",
+  "錄影": "Recording",
+  "影片": "Video",
+  "{size} MB": "{size} MB",
+  "錄製即時鏡頭，不含聲音或骨架。每段最多 5 分鐘；離開前請下載。":
+    "Records the live camera without audio or skeleton overlays. Each clip is limited to 5 minutes; download it before leaving.",
+  "此瀏覽器不支援錄影。": "This browser does not support recording.",
+  "鏡頭未準備好，請先開啟鏡頭。": "The camera is not ready. Turn it on first.",
+  "錄影失敗，請重試。": "Recording failed. Please try again.",
+  "已達錄影上限，請下載影片。": "Recording limit reached. Please download the video.",
+  "請先下載或清除上一段影片。": "Download or clear the previous video first.",
+  "影片下載失敗，請重試。": "Video download failed. Please try again.",
+  "鏡頭偵測中": "Camera detection on",
+  "練習鏡頭": "Practice camera",
+  "請將上半身及拉弦手完整入鏡。": "Keep your upper body and draw hand fully in frame.",
+  "關節未入鏡，請調整鏡頭。": "Joints are out of frame. Please adjust the camera.",
+  "角度不清楚，未記錄此箭。": "Angles unclear. This arrow was not recorded.",
+  "請先選擇關節角度。": "Choose joint angles first.",
+  "下巴滿弓，頸後放箭。": "Anchor at the chin; release behind the neck.",
+  "量度手側": "Measured side",
+  "有效角度範圍": "Effective angle range",
+  "錄影（本機）": "Recording (local)",
+
+  "即時": "Live",
+  "延遲": "Delay",
+  "正在載入偵測模型…": "Loading pose detector…",
+  "所有設定關節均符合範圍，才計為有效箭。":
+    "An arrow counts as effective only when every configured joint is in range.",
+  "影像不會上傳。": "Video stays on this device.",
+  "較穩定": "More stable",
+  "已記錄一支": "Arrow recorded",
+  "保持滿弓穩定…": "Hold steady at full draw…",
+  "滿弓穩定，可放箭": "Steady at full draw — release",
+  "設定肩／肘／腕": "Set shoulder / elbow / wrist",
+  "水平位置 {distance} 肩寬": "Horizontal position: {distance} shoulder widths",
+  "第 {index} 支 · 未達標": "Arrow {index} · fail",
+  "請允許瀏覽器使用鏡頭，再試一次。": "Allow camera access in your browser, then try again.",
+  "找不到鏡頭，請檢查連接。": "No camera found. Check the connection.",
+  "鏡頭可能被其他程式使用，請關閉後重試。":
+    "The camera may be in use by another app. Close it and try again.",
+  "無法啟動鏡頭：{message}。請檢查網絡後重試。":
+    "Could not start the camera: {message}. Check your connection and try again.",
+  "低（穩定 1.2 秒）": "Low (hold 1.2s)",
+  "中（穩定 0.8 秒）": "Medium (hold 0.8s)",
+  "高（0.45 秒，可能誤計）": "High (0.45s; may overcount)",
+  "此檔案不是 Artemis 備份。": "This file is not an Artemis backup.",
+  "備份中沒有使用者紀錄。": "The backup contains no user records.",
+
 };
 
 let current: Lang = "zh";
@@ -334,7 +420,7 @@ export function subscribeLang(listener: () => void): () => void {
 
 /**
  * 翻譯一段文案：中文直接回原文，英文查表。
- * `{name}` 形式嘅佔位符用 vars 代入。
+ * `{name}` 形式的佔位符以 vars 代入。
  */
 export function tr(text: string, vars?: Record<string, string | number>): string {
   const template = current === "en" ? EN[text] ?? text : text;

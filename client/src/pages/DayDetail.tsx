@@ -47,7 +47,7 @@ function DayDetailContent() {
     onError: error => toast.error(errorMessage(error)),
   });
 
-  // 日期格式唔啱 = 呢條路徑唔存在。
+  // 日期格式錯誤視為不存在的路徑。
   if (!valid) return <NotFound />;
 
   if (dayQuery.isLoading) {
@@ -90,10 +90,10 @@ function DayDetailContent() {
           <div>
             <h1 className="text-lg font-bold text-foreground">{formatDateLabel(dayQuery.data.date)}</h1>
             <p className="numeral text-sm text-muted-foreground">
-              {tr("共 {total} 支 · 有效 {success} · fail {fail}", {
-              total: totals.total,
-              success: totals.success,
-              fail: totals.fail,
+              {tr("共 {total} 支 · 有效 {success} · 未達標 {fail}", {
+                total: totals.total,
+                success: totals.success,
+                fail: totals.fail,
               })}
               {totals.total > 0 ? ` · ${tr("{rate} 成功率", { rate: formatRate(totals.successRate) })}` : ""}
 
@@ -131,7 +131,7 @@ function DayDetailContent() {
                         : "border-fail/40 bg-fail/10 text-fail",
                     )}
                   >
-                    {shot.isSuccess ? tr("有效練習") : "fail"}
+                    {shot.isSuccess ? tr("有效練習") : tr("未達標")}
                   </span>
                   <span className="numeral text-xs text-muted-foreground">
                     {formatTimeHK(shot.shotAt)}
@@ -168,7 +168,7 @@ function DayDetailContent() {
                         : "border-fail/40 bg-fail/10 text-fail",
                     )}
                   >
-                    {angle.jointName}{" "}
+                    {tr(angle.jointName)}{" "}
                     <span className="numeral font-semibold">{formatAngle(angle.angle)}°</span>
                     <span className="ml-1 text-muted-foreground">
                       （{formatAngle(angle.minAngle)}–{formatAngle(angle.maxAngle)}°）

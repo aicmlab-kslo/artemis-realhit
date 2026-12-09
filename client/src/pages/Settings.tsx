@@ -1,9 +1,10 @@
 import { AppShell } from "@/components/archery/AppShell";
 import { tr } from "@/lib/i18n";
 import { AuthGate } from "@/components/archery/AuthGate";
+import { Disclosure } from "@/components/archery/Disclosure";
 import { ProfileManager } from "@/components/archery/ProfileManager";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { errorMessage } from "@/lib/errors";
 import { trpc } from "@/lib/localClient";
@@ -88,7 +89,7 @@ function SettingsContent() {
           angleId: joint.angleId,
         })),
       );
-      toast.success(tr("已儲存，之後紀錄的箭會使用新的 range。"));
+      toast.success(tr("已儲存，之後記錄的箭將使用新範圍。"));
     },
     onError: error => toast.error(errorMessage(error)),
   });
@@ -117,7 +118,7 @@ function SettingsContent() {
 
     for (const row of rows) {
       if (row.angleId === "none") {
-        toast.error(tr("每個關節都要選擇一個角度。"));
+        toast.error(tr("每個關節均須選擇一個角度。"));
         return;
       }
       if (used.has(row.angleId)) {
@@ -160,8 +161,7 @@ function SettingsContent() {
         <CardContent className="flex flex-col items-center gap-3 py-10 text-center">
           <AlertTriangle className="h-6 w-6 text-fail" />
           <p className="text-sm leading-relaxed text-foreground">
-            {tr("無法載入你的關節設定。為免清除原有設定，暫時不能修改，請先重試一次。")}
-
+            {tr("無法載入關節設定，暫停修改以保留原有設定。請重試。")}
           </p>
           <Button variant="outline" size="sm" onClick={() => void jointsQuery.refetch()}>
             <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
@@ -173,18 +173,12 @@ function SettingsContent() {
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-      <Card className="border-border/70 bg-card/60">
-        <CardHeader>
-          <CardTitle className="text-base">{tr("關節角度與可接受 range")}</CardTitle>
-          <p className="text-sm leading-relaxed text-muted-foreground">
-            {tr(
-            "填寫你認為的重點關節點：一支箭的全部關節角度都落在 range 內，才當作有效練習；有任何一個 out of range 就當作 fail，不計入有效練習。",
-            )}
-
-          </p>
-        </CardHeader>
-        <CardContent className="space-y-4">
+    <div className="space-y-4">
+      <Disclosure title={tr("關節角度與可接受範圍")}>
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          {tr("全部已設定的關節角度均在範圍內，才計入有效練習；任何一個超出範圍即為未達標。")}
+        </p>
+        <div className="space-y-4">
           <div className="hidden gap-3 px-1 text-xs text-muted-foreground sm:grid sm:grid-cols-[minmax(0,1fr)_100px_100px_40px]">
             <span>{tr("關節角度")}</span>
             <span>{tr("下限（°）")}</span>
@@ -207,7 +201,7 @@ function SettingsContent() {
                   className="h-9 w-full rounded-md border border-border/60 bg-background/40 px-2 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
                 >
                   <option value="" disabled>
-                  {tr("請選擇角度")}
+                    {tr("請選擇角度")}
                   </option>
                   {ANGLE_GROUPS.map(group => (
                     <optgroup key={group} label={angleGroupLabel(group)}>
@@ -226,7 +220,7 @@ function SettingsContent() {
                 <span className="block text-xs leading-relaxed text-muted-foreground">
                   {row.angleId === "none"
                     ? tr("尚未選擇角度")
-                    : tr("鏡頭會自動量度這個角度")}
+                    : tr("鏡頭自動量度")}
                 </span>
                 {!row.configured && (
                   <span className="flex items-center gap-1 text-xs text-target-gold">
@@ -241,7 +235,7 @@ function SettingsContent() {
                 className="numeral text-center"
                 inputMode="decimal"
                 value={row.min}
-                aria-label={tr("{name} 下限", { name: row.name || tr("關節角度") })}
+                aria-label={tr("{name} 下限", { name: tr(row.name || "關節角度") })}
                 onChange={event =>
                   update(row.key, {
                     min: /^-?\d*\.?\d*$/.test(event.target.value) ? event.target.value : row.min,
@@ -252,7 +246,7 @@ function SettingsContent() {
                 className="numeral text-center"
                 inputMode="decimal"
                 value={row.max}
-                aria-label={tr("{name} 上限", { name: row.name || tr("關節角度") })}
+                aria-label={tr("{name} 上限", { name: tr(row.name || "關節角度") })}
                 onChange={event =>
                   update(row.key, {
                     max: /^-?\d*\.?\d*$/.test(event.target.value) ? event.target.value : row.max,
@@ -298,12 +292,11 @@ function SettingsContent() {
 
           <p className="text-xs leading-relaxed text-muted-foreground">
             {tr(
-            "最多 12 個關節角度。改動只影響之後記錄的箭；先前的紀錄會保留當時使用的 range。鏡頭看不到的關節不會計入判斷，所以不怕鏡頭一時被遮住。",
+              "最多 12 個關節角度。變更只影響新紀錄，既有紀錄保留原有範圍。",
             )}
-
           </p>
-        </CardContent>
-      </Card>
+        </div>
+      </Disclosure>
 
       <ProfileManager />
     </div>

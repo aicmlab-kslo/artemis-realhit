@@ -10,19 +10,9 @@ type Props = {
   children: ReactNode;
 };
 
-function desktopOpen() {
-  if (typeof window === "undefined") return false;
-  return window.matchMedia("(min-width: 1024px)").matches;
-}
-
-/**
- * 可摺疊區塊：手機預設收埋，桌面預設打開。
- * 用嚟將「每支箭」「關節 range」「控制與設定」收埋，令鏡頭畫面佔多啲位。
- */
-export function Disclosure({ title, hint, defaultOpen, className, children }: Props) {
-  const [open, setOpen] = useState(() =>
-    typeof defaultOpen === "boolean" ? defaultOpen : desktopOpen(),
-  );
+/** 可收合區塊：所有裝置預設關閉，不讀取歷史展開狀態。 */
+export function Disclosure({ title, hint, defaultOpen = false, className, children }: Props) {
+  const [open, setOpen] = useState(defaultOpen);
 
   return (
     <div className={cn("overflow-hidden rounded-2xl border border-border/60 bg-card/60", className)}>

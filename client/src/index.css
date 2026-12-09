@@ -216,7 +216,7 @@
 }
 .camera-shot-dots,
 .camera-count {
-  bottom: calc(4rem + env(safe-area-inset-bottom));
+  bottom: calc(var(--camera-toolbar-height, 4rem) + 0.5rem);
 }
 
 @media print {

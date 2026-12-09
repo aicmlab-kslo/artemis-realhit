@@ -1,6 +1,6 @@
 import { ConfirmAction } from "@/components/archery/ConfirmAction";
+import { Disclosure } from "@/components/archery/Disclosure";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { errorMessage } from "@/lib/errors";
 import { tr } from "@/lib/i18n";
@@ -14,14 +14,11 @@ import {
   switchProfile,
 } from "@/lib/localStore";
 import { cn } from "@/lib/utils";
-import { Check, Download, Pencil, Plus, Trash2, Upload, Users } from "lucide-react";
+import { Check, Download, Pencil, Plus, Trash2, Upload } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 
-/**
- * 本機使用者：一部裝置可以幾個人用，各自有自己嘅 range 同紀錄。
- * 資料只喺呢部機，所以亦提供匯出／匯入做備份。
- */
+/** 本機使用者各自保存關節範圍及紀錄，並可匯出或匯入備份。 */
 export function ProfileManager() {
   const { profiles, activeId } = useStoreSnapshot();
   const [newName, setNewName] = useState("");
@@ -74,23 +71,17 @@ export function ProfileManager() {
     try {
       const text = await file.text();
       const count = await importBackup(JSON.parse(text));
-      toast.success(tr("已匯入 {count} 位使用者嘅紀錄。", { count }));
+      toast.success(tr("已匯入 {count} 位使用者的紀錄。", { count }));
     } catch (error) {
       toast.error(errorMessage(error));
     }
   };
 
   return (
-    <Card className="border-border/70 bg-card/60 lg:self-start">
-      <CardHeader className="pb-3">
-        <CardTitle className="flex items-center gap-2 text-base">
-          <Users className="h-4 w-4 text-target-gold" />
-          {tr("本機使用者")}
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-3 text-sm">
+    <Disclosure title={tr("本機使用者")}>
+      <div className="space-y-3 text-sm">
         <p className="text-xs leading-relaxed text-muted-foreground">
-          {tr("紀錄只存喺呢部裝置，唔會上傳，亦冇帳號。換機或清除瀏覽器資料之前，請先匯出備份。")}
+          {tr("紀錄僅儲存於本機，不會上傳。換機或清除瀏覽器資料前，請先匯出備份。")}
         </p>
 
         <div className="space-y-2">
@@ -157,7 +148,7 @@ export function ProfileManager() {
                     </Button>
                     <ConfirmAction
                       title={tr("刪除「{name}」？", { name: profile.name })}
-                      description={tr("呢位使用者嘅所有關節設定同箭數紀錄會一併刪除，無法復原。")}
+                      description={tr("此使用者的所有關節設定及箭數紀錄將一併刪除，無法復原。")}
                       confirmLabel={tr("刪除")}
                       onConfirm={() => {
                         void deleteProfile(profile.id);
@@ -222,7 +213,7 @@ export function ProfileManager() {
             }}
           />
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </Disclosure>
   );
 }

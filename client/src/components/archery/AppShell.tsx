@@ -98,7 +98,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </nav>
 
       <footer className="app-footer container pb-10 pt-2 text-xs leading-relaxed text-muted-foreground">
-        {tr("角度以度數（°）為單位。一支箭的全部關節角度都落在你設定的 range 內，才當作有效練習。")}
+        {tr("所有設定關節均符合範圍，才計為有效箭。")}
       </footer>
     </div>
   );

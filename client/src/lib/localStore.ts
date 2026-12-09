@@ -523,7 +523,7 @@ export async function exportBackup(): Promise<Backup> {
 export async function importBackup(raw: unknown): Promise<number> {
   const backup = raw as Partial<Backup> | null;
   if (!backup || backup.app !== "artemis-realthit" || !Array.isArray(backup.profiles)) {
-    throw new Error("呢個檔案唔係 Artemis 嘅備份。");
+    throw new Error("此檔案不是 Artemis 備份。");
   }
   const rows: StoredProfile[] = [];
   for (const item of backup.profiles) {
@@ -543,7 +543,7 @@ export async function importBackup(raw: unknown): Promise<number> {
       },
     });
   }
-  if (rows.length === 0) throw new Error("備份入面冇任何使用者。");
+  if (rows.length === 0) throw new Error("備份中沒有使用者紀錄。");
 
   for (const row of rows) await writeOne(PROFILES, row);
   const activeId = rows.some(row => row.id === backup.activeId) ? backup.activeId! : rows[0].id;

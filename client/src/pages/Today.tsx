@@ -84,10 +84,10 @@ function ErrorState({ onRetry }: { onRetry: () => void }) {
     <Card className="border-fail/40 bg-fail/5">
       <CardContent className="flex flex-col items-center gap-3 py-10 text-center">
         <AlertTriangle className="h-6 w-6 text-fail" />
-        <p className="text-sm text-foreground">{tr("無法載入紀錄，可能是網絡問題。")}</p>
+        <p className="text-sm text-foreground">{tr("無法載入紀錄，請重試。")}</p>
         <Button variant="outline" size="sm" onClick={onRetry}>
           <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
-{tr("再試")}
+          {tr("再試")}
         </Button>
       </CardContent>
     </Card>
@@ -151,12 +151,9 @@ function TodayContent() {
       if (result.shot.isSuccess) {
         toast.success(tr("已計一支：有效練習 ✓（今日 {count} 支）", { count: result.today.totals.success }));
       } else {
-        toast(
-        tr("已計一支：fail（{joints} out of range）", {
-        joints: outOfRange.map(angle => angle.jointName).join("、"),
-        }),
-        { description: tr("這支不計入有效練習。延遲鏡頭已保留剛才那支箭的片段，可以慢慢查看。") },
-        );
+        toast(tr("已計一支：{joints} 超出範圍。", {
+          joints: outOfRange.map(angle => tr(angle.jointName)).join("、"),
+        }));
       }
     },
     onError: error => toast.error(errorMessage(error)),
@@ -165,7 +162,7 @@ function TodayContent() {
   const handleAutoShot = (frame: FrameInfo) => {
     const list = jointsQuery.data ?? [];
     if (list.length === 0) {
-      toast.error(tr("偵測到放箭，但「設定」裡仍未有關節，所以沒有記錄。"));
+      toast.error(tr("請先在「設定」選擇關節角度，未記錄此箭。"));
       return;
     }
     const angles: { jointId: number; angle: number }[] = [];
@@ -178,7 +175,7 @@ function TodayContent() {
       angles.push({ jointId: joint.id, angle: value });
     }
     if (angles.length === 0) {
-      toast.error(tr("偵測到放箭，但鏡頭這一刻量不到任何關節讀數，所以沒有記錄。"));
+      toast.error(tr("角度不清楚，未記錄此箭。"));
       return;
     }
     addAutoShot.mutate({ angles, source: "auto" });
@@ -188,7 +185,7 @@ function TodayContent() {
   const saveJoints = trpc.joints.save.useMutation({
     onSuccess: list => {
       utils.joints.list.setData(undefined, list);
-      toast.success(tr("已幫你接好鏡頭偵測。"));
+      toast.success(tr("已設定鏡頭量度角度。"));
     },
     onError: error => toast.error(errorMessage(error)),
   });
@@ -275,7 +272,7 @@ function TodayContent() {
         <div className="hide-in-focus flex items-center gap-2 rounded-xl border border-target-gold/40 bg-target-gold/5 px-3 py-2">
           <AlertTriangle className="h-4 w-4 shrink-0 text-target-gold" />
           <p className="min-w-0 flex-1 text-xs leading-relaxed text-foreground sm:text-sm">
-            {tr("尚未設定關節 range（現用 0–180°），判斷未準確。")}
+            {tr("尚未設定關節範圍，暫用 0–180°。")}
           </p>
           <Button asChild size="sm" className="shrink-0">
             <Link href="/settings">{tr("設定")}</Link>
@@ -315,11 +312,10 @@ function TodayContent() {
                 <ConfirmAction
                   title={tr("撤銷上一支箭？")}
                   description={tr(
-                    "會刪除今日第 {index} 支箭（{result}）{auto}，數字會立即更新，刪除後無法復原。",
+                    "刪除今日第 {index} 支箭（{result}）後無法復原。",
                     {
                       index: today.totals.total,
-                      result: lastShot.isSuccess ? tr("有效練習") : "fail",
-                      auto: lastShot.source === "auto" ? tr("，也就是鏡頭剛剛自動記錄的那支") : "",
+                      result: lastShot.isSuccess ? tr("有效練習") : tr("未達標"),
                     },
                   )}
                   confirmLabel={tr("刪除")}
@@ -344,7 +340,7 @@ function TodayContent() {
           </Disclosure>
 
           <Disclosure
-            title={tr("關節 range")}
+            title={tr("關節範圍")}
             hint={
               joints.length > 0
                 ? tr("{count} 個關節", { count: joints.length })
@@ -361,7 +357,7 @@ function TodayContent() {
                     className="flex items-center justify-between gap-3 rounded-xl border border-border/60 bg-background/40 px-3 py-2"
                   >
                     <div className="min-w-0">
-                      <p className="truncate text-sm text-foreground">{joint.name}</p>
+                      <p className="truncate text-sm text-foreground">{tr(joint.name)}</p>
                       <p className="text-xs text-muted-foreground">
                         {joint.angleId === "none" ? tr("手動輸入") : tr("鏡頭自動量度")}
                       </p>
@@ -380,13 +376,11 @@ function TodayContent() {
             </div>
             {joints.some(joint => !joint.rangeConfigured) && (
               <p className="text-xs leading-relaxed text-muted-foreground">
-                {tr(
-                  "部分關節仍使用預設 0–180°。請填寫標準值（例如肩 170–180、肘 90–110、腕 165–180），判斷才準確。",
-                )}
+                {tr("請設定各關節的角度上下限。")}
               </p>
             )}
             <Button asChild variant="outline" size="sm" className="w-full">
-              <Link href="/settings">{tr("修改關節與 range")}</Link>
+              <Link href="/settings">{tr("修改關節與範圍")}</Link>
             </Button>
           </Disclosure>
         </div>

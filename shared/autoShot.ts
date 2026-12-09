@@ -96,9 +96,9 @@ export const SENSITIVITY_PRESETS: Record<Sensitivity, AutoShotConfig> = {
 };
 
 export const SENSITIVITY_LABELS: Record<Sensitivity, string> = {
-  low: "低（要穩定 1.2 秒，最穩陣）",
-  normal: "中（標準：穩定 0.8 秒）",
-  high: "高（只要 0.45 秒，反應快但可能誤計）",
+  low: "低（穩定 1.2 秒）",
+  normal: "中（穩定 0.8 秒）",
+  high: "高（0.45 秒，可能誤計）",
 };
 
 export type AutoShotFrame = {

@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Disclosure } from "@/components/archery/Disclosure";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useDelayCam } from "@/hooks/useDelayCam";
+import { useCameraRecorder } from "@/hooks/useCameraRecorder";
 import { usePoseDetection, type FrameInfo } from "@/hooks/usePoseDetection";
 import { cn } from "@/lib/utils";
 import {
@@ -18,7 +19,7 @@ import { angleShort, type AngleId, type MeasuredAngles } from "@shared/angles";
 import { formatDateLabel, formatAngle, formatRate } from "@shared/date";
 import type { DayTotals, JointRange, ShotRecord } from "@shared/domain";
 import type { PoseLandmark, PoseSide } from "@shared/pose";
-import { Camera, CameraOff, Info, Loader2, Maximize2, Minimize2, ScanLine } from "lucide-react";
+import { Camera, CameraOff, Circle, Download, Loader2, Maximize2, Minimize2, ScanLine, Square, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 
 /** 自動數箭嘅設定同回報。 */
@@ -87,14 +88,19 @@ const SENSITIVITY_ORDER: Sensitivity[] = ["low", "normal", "high"];
 
 const PHASE_TEXT: Record<AutoPhase, string> = {
   idle: "等待開弓…",
-  anchoring: "偵測到開弓，請保持穩定…",
-  anchored: "滿弓穩定中 — 可以放箭",
-  cooldown: "已記錄一支 ✓",
+  anchoring: "保持滿弓穩定…",
+  anchored: "滿弓穩定，可放箭",
+  cooldown: "已記錄一支",
 };
 
-/** 延遲秒數（＝每段最長幾多秒）；畫面播「上一段」就等於延遲幾秒。 */
+/** 延遲秒數只控制畫面緩衝，與影片錄影無關。 */
 const DELAY_KEY = "archery.delaySeconds";
 const ANGLES_KEY = "archery.showAngles";
+
+function recordingTime(seconds: number): string {
+  const elapsed = Math.max(0, Math.floor(seconds));
+  return `${Math.floor(elapsed / 60)}:${String(elapsed % 60).padStart(2, "0")}`;
+}
 
 function readFlag(key: string, fallback: boolean): boolean {
   try {
@@ -183,6 +189,8 @@ export function LiveCoachPanel({
   const angleIds = useMemo(() => joints.map(joint => joint.angleId as AngleId), [joints]);
   const liveRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const toolbarRef = useRef<HTMLDivElement | null>(null);
+  const [toolbarHeight, setToolbarHeight] = useState(64);
 
   const detectorRef = useRef<AutoShotDetector | null>(null);
   const [phase, setPhase] = useState<AutoPhase>("idle");
@@ -193,7 +201,7 @@ export function LiveCoachPanel({
   const drawHandRef = useRef<string>("");
 
   const dateLabel = formatDateLabel(date);
-  const [mode, setMode] = useState<"delay" | "live">("delay");
+  const [mode, setMode] = useState<"delay" | "live">("live");
   /** 專注模式：鏡頭畫面用盡成個螢幕，其他介面收埋。 */
   const [focusMode, setFocusMode] = useState(true);
 
@@ -314,6 +322,7 @@ export function LiveCoachPanel({
   });
 
   const delayCam = useDelayCam({ videoRef: liveRef, delaySeconds, enabled: status === "running" });
+  const recorder = useCameraRecorder({ stream, running: status === "running" });
 
   // 練習中（鏡頭開住）才用專注模式：未開鏡頭就保持正常介面。
   useEffect(() => {
@@ -325,7 +334,13 @@ export function LiveCoachPanel({
   // 退出只影響這次練習；重新啟動永遠回到全屏。
   const startCamera = () => {
     setFocusMode(true);
+    setMode("live");
     void start();
+  };
+
+  const stopCamera = () => {
+    recorder.stop();
+    stop();
   };
 
   const running = status === "running";
@@ -334,9 +349,37 @@ export function LiveCoachPanel({
   const confidence = frame?.confidence ?? 0;
   const autoOn = auto.enabled && auto.ready;
 
+  const recordLabel = recorder.stopping
+    ? tr("正在完成錄影…")
+    : recorder.recording
+      ? tr("停止錄影")
+      : recorder.clip && !recorder.downloaded
+        ? tr("下載影片")
+        : tr("開始錄影");
 
+  const handleRecordingAction = () => {
+    if (recorder.recording) recorder.stop();
+    else if (recorder.clip && !recorder.downloaded) recorder.download();
+    else recorder.start();
+  };
 
-
+  // 控制列換行或安全區域改變時，計數浮層仍保持在其上方。
+  useEffect(() => {
+    if (!running || !toolbarRef.current) return;
+    const toolbar = toolbarRef.current;
+    const measure = () => {
+      const height = Math.ceil(toolbar.getBoundingClientRect().height);
+      if (height > 0) setToolbarHeight(height);
+    };
+    measure();
+    if (typeof ResizeObserver !== "undefined") {
+      const observer = new ResizeObserver(measure);
+      observer.observe(toolbar);
+      return () => observer.disconnect();
+    }
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [running]);
 
   useEffect(() => {
     onRunningChange?.(running);
@@ -358,23 +401,15 @@ export function LiveCoachPanel({
       <CardHeader className="hide-in-focus flex flex-row flex-wrap items-center justify-between gap-3 pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
           <Camera className="h-4 w-4 text-target-gold" />
-          {tr("練習鏡頭 · Delay Cam")}
-
-          <span className="hidden text-xs font-normal text-muted-foreground sm:inline">
-            {tr("延遲回顧 {seconds} 秒", { seconds: delaySeconds })}
-          </span>
+          {tr("練習鏡頭")}
         </CardTitle>
 
         <div className="flex items-center gap-2">
-          {delayCam.ready && (
+          {recorder.recording && (
             <span className="flex items-center gap-1.5 text-xs text-fail">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-fail" />
-              {tr("錄影中")}
-
+              {tr("錄影中 {time}", { time: recordingTime(recorder.elapsedSeconds) })}
             </span>
-          )}
-          {running && !delayCam.ready && (
-            <span className="text-xs text-muted-foreground">{tr("準備中…")}</span>
           )}
           <Button
             type="button"
@@ -383,7 +418,7 @@ export function LiveCoachPanel({
             disabled={loading}
             onClick={() => {
               if (running || loading) {
-                stop();
+                stopCamera();
                 return;
               }
               startCamera();
@@ -412,11 +447,10 @@ export function LiveCoachPanel({
               ? "cam-stage h-[calc(100dvh-10rem)] w-full"
               : "h-[min(65dvh,42rem)] w-full",
           )}
-          style={
-            running && streamAspect
-              ? ({ "--cam-aspect": String(streamAspect) } as CSSProperties)
-              : undefined
-          }
+          style={{
+            ...(running && streamAspect ? { "--cam-aspect": String(streamAspect) } : {}),
+            "--camera-toolbar-height": `${toolbarHeight}px`,
+          } as CSSProperties}
         >
           <video
             ref={liveRef}
@@ -453,11 +487,15 @@ export function LiveCoachPanel({
               <span className="rounded-full bg-black/60 px-2.5 py-1 text-xs font-medium text-white backdrop-blur">
                 {mode === "delay" ? tr("延遲 {seconds} 秒", { seconds: delaySeconds }) : tr("即時畫面")}
               </span>
-              {delayCam.ready && (
+              {recorder.recording && (
                 <span className="flex items-center gap-1.5 rounded-full bg-black/60 px-2.5 py-1 text-xs text-white backdrop-blur">
                   <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-fail" />
-                  {tr("拍攝中 · 不會上傳")}
-
+                  {tr("錄影中 {time}", { time: recordingTime(recorder.elapsedSeconds) })}
+                </span>
+              )}
+              {recorder.stopping && (
+                <span className="rounded-full bg-black/60 px-2.5 py-1 text-xs text-white">
+                  {tr("正在完成錄影…")}
                 </span>
               )}
             </div>
@@ -514,14 +552,14 @@ export function LiveCoachPanel({
 
           {/* 控制列疊在影像上，不佔另一半螢幕。 */}
           {running && (
-          <div className="camera-toolbar absolute inset-x-0 bottom-0 z-10 flex items-center justify-end gap-1.5 bg-gradient-to-t from-black/65 to-transparent px-3 pt-5">
+          <div ref={toolbarRef} className="camera-toolbar absolute inset-x-0 bottom-0 z-10 flex flex-wrap items-center justify-end gap-1 bg-gradient-to-t from-black/65 to-transparent px-3 pt-5">
             <button
               type="button"
               onClick={() => setMode(value => value === "delay" ? "live" : "delay")}
               aria-label={mode === "delay" ? tr("切換至即時畫面") : tr("切換至延遲回顧")}
               className="camera-tool"
             >
-              {mode === "delay" ? tr("即時畫面") : tr("延遲回顧")}
+              {mode === "delay" ? tr("即時") : tr("延遲")}
             </button>
             <button
               type="button"
@@ -541,6 +579,22 @@ export function LiveCoachPanel({
             >
               {fillMode ? tr("完整") : tr("填滿")}
             </button>
+            {recorder.supported && (
+              <button
+                type="button"
+                onClick={handleRecordingAction}
+                disabled={recorder.stopping}
+                aria-label={recordLabel}
+                aria-pressed={recorder.recording || undefined}
+                title={recordLabel}
+                className="camera-tool disabled:opacity-50"
+              >
+                {recorder.stopping ? <Loader2 className="h-4 w-4 animate-spin" />
+                  : recorder.recording ? <Square className="h-4 w-4 fill-current text-fail" />
+                    : recorder.clip && !recorder.downloaded ? <Download className="h-4 w-4 text-target-gold" />
+                      : <Circle className="h-4 w-4 fill-current text-fail" />}
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setFocusMode(value => !value)}
@@ -550,14 +604,14 @@ export function LiveCoachPanel({
               {focusMode ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
               <span className="hidden sm:inline">{focusMode ? tr("設定") : tr("放大")}</span>
             </button>
-            <button type="button" onClick={stop} aria-label={tr("關閉鏡頭")} className="camera-tool">
+            <button type="button" onClick={stopCamera} aria-label={tr("關閉鏡頭")} className="camera-tool">
               <CameraOff className="h-4 w-4" />
             </button>
           </div>
           )}
 
           {running && mode === "live" && showAngles && joints.length > 0 && (
-            <div className="absolute left-3 top-24 flex max-h-[calc(100%-13rem)] max-w-[min(45%,14rem)] flex-col gap-1 overflow-y-auto" aria-live="off">
+            <div className="absolute left-3 top-24 flex max-w-[min(45%,14rem)] flex-col gap-1 overflow-y-auto" style={{ maxHeight: "max(0px, calc(100% - var(--camera-toolbar-height, 4rem) - 12rem))" }} aria-live="off">
               {joints.map(joint => {
                 const value = angles[joint.angleId as AngleId];
                 const inRange = typeof value === "number" && value >= joint.minAngle && value <= joint.maxAngle;
@@ -581,7 +635,7 @@ export function LiveCoachPanel({
                   {shots.slice(-40).map((shot, index) => (
                     <span
                       key={shot.id}
-                      title={tr(shot.isSuccess ? "第 {index} 支 · 有效練習" : "第 {index} 支 · fail", {
+                      title={tr(shot.isSuccess ? "第 {index} 支 · 有效練習" : "第 {index} 支 · 未達標", {
                 index: shots.length - Math.min(40, shots.length) + index + 1,
               })}
                       className={cn(
@@ -603,7 +657,7 @@ export function LiveCoachPanel({
                 <p className="max-w-md text-sm leading-relaxed text-fail">{error}</p>
               ) : loading ? (
                 <p className="text-sm text-muted-foreground">
-                  {tr("正在載入偵測模型…（首次約需下載 6MB）")}
+                  {tr("正在載入偵測模型…")}
                 </p>
               ) : (
                 <>
@@ -613,51 +667,37 @@ export function LiveCoachPanel({
                       {tr("支有效練習 · 今日共 {total} 支", { total: totals.total })}
                     </span>
                   </p>
-                  <p className="text-sm text-foreground">
-                    {tr("開啟鏡頭後，每射完一支箭會即時重播，並自動記錄。")}
-                  </p>
                   <p className="max-w-lg text-xs leading-relaxed text-muted-foreground">
-                    {tr("鏡頭放在側面並與你成一直線，能拍到整個上半身與拉弓的手臂。")}
+                    {tr("請將上半身及拉弦手完整入鏡。")}
                   </p>
-                  <Button type="button" size="sm" disabled={loading} onClick={startCamera}>
-                    <Camera className="mr-1.5 h-3.5 w-3.5" />
-                    {loading ? tr("啟動中…") : tr("開啟鏡頭")}
-                  </Button>
                 </>
+              )}
+              {!loading && (
+                <Button type="button" size="sm" onClick={startCamera}>
+                  <Camera className="mr-1.5 h-3.5 w-3.5" />
+                  {tr("開啟鏡頭")}
+                </Button>
               )}
             </div>
           )}
         </div>
 
-        {/* 常駐一列：練習期間最常用嘅兩個開關 */}
-        <div className="hide-in-focus flex flex-wrap items-center gap-2">
-          <Button
-            type="button"
-            size="sm"
-            variant={autoOn ? "default" : "outline"}
-            onClick={() => auto.onEnabledChange(!auto.enabled)}
-          >
-            <ScanLine className="mr-1.5 h-3.5 w-3.5" />
-            {autoOn ? tr("自動數箭：開") : tr("自動數箭：關")}
-          </Button>
-          <Button
-            type="button"
-            size="sm"
-            variant={showAngles ? "default" : "outline"}
-            onClick={() => setShowAngles(value => !value)}
-            title={tr("隱藏畫面上的骨架與角度數字（偵測與計數仍會運作）")}
-          >
-            <ScanLine className="mr-1.5 h-3.5 w-3.5" />
-            {showAngles ? tr("角度顯示：開") : tr("角度顯示：關")}
-          </Button>
-        </div>
-
         {/* 其餘控制收埋，撳一下先展開 */}
         <Disclosure
           title={tr("控制與設定")}
-          hint={tr("{seconds} 秒", { seconds: delaySeconds })}
+          hint={mode === "live" ? tr("即時") : tr("{seconds} 秒", { seconds: delaySeconds })}
           className="hide-in-focus bg-background/40"
         >
+          <div className="flex flex-wrap items-center gap-2">
+            <Button type="button" size="sm" variant={autoOn ? "default" : "outline"} onClick={() => auto.onEnabledChange(!auto.enabled)}>
+              <ScanLine className="mr-1.5 h-3.5 w-3.5" />
+              {autoOn ? tr("自動數箭：開") : tr("自動數箭：關")}
+            </Button>
+            <Button type="button" size="sm" variant={showAngles ? "default" : "outline"} onClick={() => setShowAngles(value => !value)}>
+              <ScanLine className="mr-1.5 h-3.5 w-3.5" />
+              {showAngles ? tr("角度顯示：開") : tr("角度顯示：關")}
+            </Button>
+          </div>
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs text-muted-foreground">{tr("延遲秒數")}</span>
@@ -679,8 +719,8 @@ export function LiveCoachPanel({
             <div className="flex items-center gap-0.5 rounded-full border border-border/70 bg-background/40 p-0.5">
               {(
                 [
-                  { value: "delay", label: tr("延遲回顧") },
                   { value: "live", label: tr("即時畫面") },
+                  { value: "delay", label: tr("延遲回顧") },
                 ] as const
               ).map(option => (
                 <button
@@ -700,12 +740,6 @@ export function LiveCoachPanel({
             </div>
           </div>
 
-          {mode === "live" && (
-            <p className="text-xs leading-relaxed text-muted-foreground">
-              {tr("即時畫面模式：可看到自己的骨架與角度；延遲畫面仍在背景緩衝。")}
-            </p>
-          )}
-
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border/50 pt-3">
             <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
               {tr("靈敏度")}
@@ -724,7 +758,7 @@ export function LiveCoachPanel({
             </span>
 
             <div className="flex items-center gap-1.5">
-              <span className="text-xs text-muted-foreground">{tr("量度哪一隻手")}</span>
+              <span className="text-xs text-muted-foreground">{tr("量度手側")}</span>
               <div className="flex items-center gap-0.5 rounded-full border border-border/70 bg-background/40 p-0.5">
                 {SIDE_OPTIONS.map(option => (
                   <button
@@ -748,10 +782,10 @@ export function LiveCoachPanel({
           {!auto.ready && (
             <div className="flex flex-wrap items-center gap-2 rounded-xl border border-target-gold/40 bg-target-gold/5 px-3 py-2.5">
               <p className="text-xs leading-relaxed text-foreground">
-                {tr("自動數箭需要每個關節都選定一個鏡頭角度（未選定的關節，鏡頭沒有數值可判斷）。")}
+                {tr("請先選擇關節角度。")}
               </p>
               <Button type="button" size="sm" variant="outline" onClick={auto.onQuickMap}>
-                {tr("一鍵接駁（肩／肘／手腕）")}
+                {tr("設定肩／肘／腕")}
               </Button>
             </div>
           )}
@@ -796,23 +830,19 @@ export function LiveCoachPanel({
                 </span>
               )}
               <span className="numeral basis-full text-xs text-muted-foreground">
-                {tr("偵測診斷：相位 {phase} · 拉弦手水平位置 {forward} 肩寬（負數＝頸後）· 頸後門檻 {threshold} · 後移門檻 {backward}", {
-                  phase,
-                  forward: drawHand ? drawHand.forward.toFixed(2) : "—",
-                  threshold: SENSITIVITY_PRESETS[auto.sensitivity].releaseForward.toFixed(2),
-                  backward: SENSITIVITY_PRESETS[auto.sensitivity].releaseBackward.toFixed(2),
+                {tr("水平位置 {distance} 肩寬", {
+                  distance: drawHand ? drawHand.forward.toFixed(2) : "—",
                 })}
               </span>
               <span className="basis-full text-xs leading-relaxed text-muted-foreground">
-                {tr("判斷準則：拉弦手停在下巴＝滿弓（需穩定 0.8 秒）；掠過頸線移至頸後＝完成一支箭。")}
-                {tr("鏡頭看不到的關節（例如半身取景看不到髖關節）不會計入判斷。")}
+                {tr("下巴滿弓，頸後放箭。")}
               </span>
             </div>
 
             {showAngles &&
               (joints.length === 0 ? (
                 <p className="text-xs leading-relaxed text-muted-foreground">
-                  {tr("尚未選擇要量度的關節角度 — 請到「設定」選擇（例如左肩關節、左肘關節）。")}
+                  {tr("請先選擇關節角度。")}
                 </p>
               ) : (
                 <div className="flex flex-wrap gap-2">
@@ -842,28 +872,62 @@ export function LiveCoachPanel({
               </span>
             </div>
           </Disclosure>
+          <p className="text-xs text-muted-foreground">{tr("影像不會上傳。")}</p>
+        </Disclosure>
+
+        <Disclosure
+          title={tr("錄影（本機）")}
+          hint={recorder.recording ? recordingTime(recorder.elapsedSeconds) : recorder.clip ? tr("影片") : undefined}
+          className="hide-in-focus bg-background/40"
+        >
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            {tr("錄製即時鏡頭，不含聲音或骨架。每段最多 5 分鐘；離開前請下載。")}
+          </p>
+          {!recorder.supported && <p className="text-xs text-muted-foreground">{tr("此瀏覽器不支援錄影。")}</p>}
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              size="sm"
+              variant={recorder.recording ? "destructive" : "outline"}
+              disabled={!recorder.supported || recorder.stopping || (!running && !recorder.recording) || Boolean(recorder.clip && !recorder.downloaded)}
+              onClick={() => recorder.recording ? recorder.stop() : recorder.start()}
+            >
+              {recorder.stopping ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+                : recorder.recording ? <Square className="mr-1.5 h-3.5 w-3.5" />
+                  : <Circle className="mr-1.5 h-3.5 w-3.5 text-fail" />}
+              {recorder.stopping ? tr("正在完成錄影…") : recorder.recording ? tr("停止錄影") : tr("開始錄影")}
+            </Button>
+            {recorder.clip && (
+              <>
+                <Button type="button" size="sm" variant="outline" onClick={recorder.download}>
+                  <Download className="mr-1.5 h-3.5 w-3.5" />{tr("下載影片")}
+                </Button>
+              </>
+            )}
+            {(recorder.clip || recorder.stopping) && (
+              <Button type="button" size="sm" variant="ghost" onClick={recorder.clear}>
+                <Trash2 className="mr-1.5 h-3.5 w-3.5" />{tr("清除影片")}
+              </Button>
+            )}
+          </div>
+          {recorder.clip && (
+            <p className="break-all text-xs text-muted-foreground">
+              {recorder.clip.filename} · {tr("{size} MB", { size: (recorder.clip.size / 1024 ** 2).toFixed(1) })}
+            </p>
+          )}
         </Disclosure>
 
         {running && !frame?.usable && (
           <p className="rounded-xl border border-target-gold/40 bg-target-gold/5 px-3 py-2 text-xs leading-relaxed text-foreground">
-            {tr("未能清楚看到你 — 請稍微後退，讓要量度的關節全部入鏡。")}
-
+            {tr("關節未入鏡，請調整鏡頭。")}
           </p>
         )}
 
         {unclear && (
           <p className="rounded-xl border border-target-gold/40 bg-target-gold/5 px-3 py-2 text-xs leading-relaxed text-foreground">
-            {tr(
-            "偵測到放箭，但角度不清楚（可能有關節被遮住），因此沒有記錄這支。請稍微後退，讓要量度的關節全部入鏡。",
-            )}
-
+            {tr("角度不清楚，未記錄此箭。")}
           </p>
         )}
-
-        <p className="hide-in-focus flex items-start gap-1.5 text-xs leading-relaxed text-muted-foreground">
-          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-          {tr("影像只在你裝置上處理，不會上傳。滿弓穩定 0.8 秒才當一支箭；量到的關節角度全部在 range 內＝有效練習。")}
-        </p>
       </CardContent>
     </Card>
   );
