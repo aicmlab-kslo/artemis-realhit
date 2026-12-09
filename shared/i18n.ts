@@ -1,0 +1,350 @@
+/**
+ * 介面語言：繁體中文（書面語）／English。
+ *
+ * 設計：`tr("繁體中文原文")` 直接以中文原文做 key，英文查對照表。
+ * 好處是程式碼入面永遠睇得到實際文案，漏翻譯時會自動回落中文，
+ * 唔會出現空白或者「key」字串。
+ */
+
+export type Lang = "zh" | "en";
+
+export const LANGS: Lang[] = ["zh", "en"];
+
+/** 語言選單顯示名（各自用自己嘅語言寫，唔應該翻譯）。 */
+export const LANG_LABELS: Record<Lang, string> = {
+  zh: "繁體中文",
+  en: "English",
+
+};
+
+/** 英文對照表（key ＝繁體中文原文）。由 scripts 產生，見 dictionary 測試。 */
+const EN: Record<string, string> = {
+  "偵測到放箭，但「設定」裡仍未有關節，所以沒有記錄。": "A release was detected, but no joints are set up yet, so nothing was recorded.",
+  "偵測到放箭，但鏡頭這一刻量不到任何關節讀數，所以沒有記錄。": "A release was detected, but the camera could not measure any joint at that moment, so nothing was recorded.",
+  "偵測診斷：相位 {phase} · 拉弦手水平位置 {forward} 肩寬（負數＝頸後）· 頸後門檻 {threshold} · 後移門檻 {backward}": "Detection readout: phase {phase} · draw hand {forward} shoulder-widths horizontally (negative = behind the neck) · neck threshold {threshold} · backward threshold {backward}",
+  "有效練習箭的角度": "Angles of effective arrows",
+  "有效 {count} 支 · 平均 {avg}°": "{count} effective · average {avg}°",
+  "最近一支 {latest}°｜設定範圍 {min}–{max}°": "Latest {latest}° | target range {min}–{max}°",
+  "今日暫時未有有效練習的箭，所以未有點樣達標的角度可以參考。": "No effective arrows today yet, so there are no on-target angles to compare with.",
+  "記錄瞬間": "Captured moment",
+  "角度取自放箭前最後一個滿弓畫面（{time}）。": "The angles come from the last full-draw frame before the release ({time}).",
+  "角度取自放箭前最後一個滿弓畫面": "angles come from the last full-draw frame before the release",
+  "只顯示有效練習": "Effective only",
+  "顯示全部": "Show all",
+  "點按箭孔即可查看該支箭的角度。": "Tap an arrow mark to see that arrow's angles.",
+  "超出範圍": "out of range",
+  "這支算有效練習 ✓": "This one counts ✓",
+  "這支不計入有效練習 ✗": "This one does not count ✗",
+  "一年": "1 year",
+  "今日": "Today",
+  "修改": "Edit",
+  "再試": "Try again",
+  "刪除": "Delete",
+  "取消": "Cancel",
+  "右手": "Right",
+  "右肘": "Right elbow",
+  "右肩": "Right shoulder",
+  "右膝": "Right knee",
+  "右髖": "Right hip",
+  "密碼": "Password",
+  "左手": "Left",
+  "左肘": "Left elbow",
+  "左肩": "Left shoulder",
+  "左膝": "Left knee",
+  "左髖": "Left hip",
+  "明日": "Tomorrow",
+  "歷史": "History",
+  "登入": "Sign in",
+  "登出": "Sign out",
+  "確定": "Confirm",
+  "自動": "Auto",
+  "設定": "Settings",
+  "註冊": "Register",
+  "7 日": "7 days",
+  "右手腕": "Right wrist",
+  "右腳踝": "Right ankle",
+  "左手腕": "Left wrist",
+  "左腳踝": "Left ankle",
+  "成功率": "Success rate",
+  "拉弦手": "Draw hand",
+  "用戶名": "Username",
+  "肩關節": "Shoulder",
+  "錄影中": "Recording",
+  "靈敏度": "Sensitivity",
+  "30 日": "30 days",
+  "90 日": "90 days",
+  "介面語言": "Interface language",
+  "你的帳號": "Your account",
+  "偵測信心": "Detection confidence",
+  "儲存設定": "Save settings",
+  "其他位置": "Elsewhere",
+  "即時畫面": "Live view",
+  "右肘關節": "Right elbow",
+  "右膝關節": "Right knee",
+  "啟動中…": "Starting…",
+  "左肘關節": "Left elbow",
+  "左膝關節": "Left knee",
+  "延遲回顧": "Delayed review",
+  "延遲秒數": "Delay (seconds)",
+  "建立帳號": "Create account",
+  "手動輸入": "Manual entry",
+  "有效練習": "Effective",
+  "未知錯誤": "unknown error",
+  "歷史紀錄": "History",
+  "準備中…": "Preparing…",
+  "看不到手": "Hand not visible",
+  "載入中…": "Loading…",
+  "返回今日": "Back to today",
+  "逐日箭數": "Arrows per day",
+  "重新載入": "Reload",
+  "開啟鏡頭": "Turn camera on",
+  "關節角度": "Joint angle",
+  "關閉鏡頭": "Turn camera off",
+  "上限（°）": "Max (°)",
+  "下限（°）": "Min (°)",
+  "今日每支箭": "Today's arrows",
+  "右手腕關節": "Right wrist",
+  "右腳踝關節": "Right ankle",
+  "尚未有紀錄": "No records yet",
+  "左手腕關節": "Left wrist",
+  "左腳踝關節": "Left ankle",
+  "撤銷上一支": "Undo last arrow",
+  "支有效練習": "effective arrows",
+  "歡迎回來。": "Welcome back.",
+  "每日練習量": "Daily volume",
+  "等待開弓…": "Waiting for the draw…",
+  "請選擇角度": "Choose an angle",
+  "跳去某一日": "Jump to a date",
+  "再次輸入密碼": "Re-enter password",
+  "刪除這支箭？": "Delete this arrow?",
+  "右肩（軀幹）": "Right shoulder (trunk)",
+  "右髖（軀幹）": "Right hip (trunk)",
+  "尚未選擇角度": "No angle selected",
+  "左肩（軀幹）": "Left shoulder (trunk)",
+  "左髖（軀幹）": "Left hip (trunk)",
+  "有效練習記錄": "Effective practice log",
+  "有效練習紀錄": "Eff. practice log",
+  "查看歷史紀錄": "View history",
+  "自動數箭已關": "Auto counting off",
+  "自動數箭：開": "Auto counting: on",
+  "自動數箭：關": "Auto counting: off",
+  "角度顯示：開": "Angles: on",
+  "角度顯示：關": "Angles: off",
+  "量度哪一隻手": "Which hand to measure",
+  "鏡頭自動偵測": "Camera detection",
+  "鏡頭自動量度": "Measured by camera",
+  "例如：ming": "e.g. ming",
+  "在下巴（滿弓）": "At chin (anchored)",
+  "已刪除該支箭。": "Arrow deleted.",
+  "已記錄一支 ✓": "Arrow recorded ✓",
+  "手（肘／手腕）": "Arm (elbow / wrist)",
+  "找不到這個頁面": "Page not found",
+  "撤銷上一支箭？": "Undo the last arrow?",
+  "自動數箭靈敏度": "Auto counting sensitivity",
+  "這天沒有紀錄。": "No records for this day.",
+  "刪除這個關節角度": "Remove this joint angle",
+  "新增一個關節角度": "Add a joint angle",
+  "最少 6 個字元": "At least 6 characters",
+  "每支箭的關節角度": "Joint angles per arrow",
+  "設定 range": "Set range",
+  "關節 range": "Joint ranges",
+  "{count} 支": "{count} arrows",
+  "{name} 上限": "{name} maximum",
+  "{name} 下限": "{name} minimum",
+  "在頸後（放箭完成）": "Behind neck (released)",
+  "尚未設定任何關節。": "No joints set up yet.",
+  "正在載入今日紀錄…": "Loading today's log…",
+  "此瀏覽器不支援鏡頭": "This browser does not support the camera",
+  "無法載入歷史紀錄。": "Could not load the history.",
+  "鏡頭畫面尚未準備好": "The camera image is not ready yet",
+  "鏡頭計數，自動記錄": "Counting, hands free",
+  "{rate} 成功率": "{rate} success",
+  "下肢（髖／膝／腳踝）": "Lower body (hip / knee / ankle)",
+  "已幫你接好鏡頭偵測。": "Camera angles have been assigned.",
+  "拍攝中 · 不會上傳": "Camera on · Nothing is uploaded",
+  "無法載入這天的紀錄。": "Could not load this day.",
+  "請填寫用戶名與密碼。": "Please fill in your username and password.",
+  "這段時間尚未有紀錄。": "No records in this period.",
+  "{seconds} 秒": "{seconds} s",
+  "今日 · {date}": "Today · {date}",
+  "兩次輸入的密碼不一致。": "The two passwords do not match.",
+  "共 {total} 支": "{total} total",
+  "右肩關節（肩線–上臂）": "Right shoulder (shoulder line – upper arm)",
+  "右肩關節（軀幹–上臂）": "Right shoulder (trunk – upper arm)",
+  "右髖關節（軀幹–大腿）": "Right hip (trunk – thigh)",
+  "左肩關節（肩線–上臂）": "Left shoulder (shoulder line – upper arm)",
+  "左肩關節（軀幹–上臂）": "Left shoulder (trunk – upper arm)",
+  "左髖關節（軀幹–大腿）": "Left hip (trunk – thigh)",
+  "帳號已建立，開始練習。": "Account created — start practising.",
+  "最少要有一個關節角度。": "At least one joint angle is required.",
+  "程式發生未預期的錯誤。": "The page hit an unexpected error.",
+  "鏡頭會自動量度這個角度": "The camera measures this angle automatically",
+  "一鍵接駁（肩／肘／手腕）": "Auto-assign (shoulder / elbow / wrist)",
+  "偵測到開弓，請保持穩定…": "Draw detected — hold steady…",
+  "出了點問題，請再試一次。": "Something went wrong. Please try again.",
+  "右髖關節（骨盆線–大腿）": "Right hip (pelvis line – thigh)",
+  "左髖關節（骨盆線–大腿）": "Left hip (pelvis line – thigh)",
+  "滿弓穩定中 — 可以放箭": "Anchored — release when ready",
+  "第 {index} 支箭": "Arrow {index}",
+  "未設定，暫用 0–180°": "Not set — using 0–180°",
+  "每個關節都要選擇一個角度。": "Please choose an angle for every joint.",
+  "近 {days} 日總箭數": "Total arrows (last {days} days)",
+  "今日每支箭（{count}）": "Today's arrows ({count})",
+  "刪除第 {index} 支箭": "Delete arrow {index}",
+  "延遲 {seconds} 秒": "Delayed {seconds}s",
+  "由 {date} 開始有紀錄": "Records since {date}",
+  "登入狀態已過期，請重新登入。": "Your session has expired — please sign in again.",
+  "關節角度與可接受 range": "Joint angles and acceptable range",
+  "最常 out of range": "Most frequent out of range",
+  "無法載入紀錄，可能是網絡問題。": "Could not load the log — possibly a network problem.",
+  "，也就是鏡頭剛剛自動記錄的那支": ", the one the camera just recorded",
+  "延遲回顧 {seconds} 秒": "Delayed review · {seconds}s",
+  "網址可能有誤，或該頁面已被移除。": "The address may be wrong, or the page has been removed.",
+  "練習鏡頭 · Delay Cam": "Practice camera · Delay Cam",
+  "「{name}」的角度必須是數字。": "“{name}” needs a numeric angle.",
+  "「{name}」的下限必須小於上限。": "“{name}” minimum must be smaller than its maximum.",
+  "第 {index} 支 · fail": "Arrow {index} · fail",
+  "第 {index} 支 · 有效練習": "Arrow {index} · effective",
+  "開始錄影失敗，請關閉鏡頭後重新開啟。": "Could not start recording — turn the camera off and on again.",
+  "（點按或指向箭孔即可查看該支箭的角度）": "(Tap or hover an arrow hole to see that arrow's angles)",
+  "錄影期間發生錯誤，請關閉鏡頭後重新開啟。": "A recording error occurred — turn the camera off and on again.",
+  "正在載入偵測模型…（首次約需下載 6MB）": "Loading the detection model… (about 6 MB on first run)",
+  "開啟鏡頭即可自動判斷每一支箭是否有效練習。": "Turn the camera on and every arrow is judged automatically.",
+  "今日尚未記錄任何箭。開啟鏡頭後便會自動計數。": "No arrows recorded today yet. Turn the camera on and counting starts automatically.",
+  "已儲存，之後紀錄的箭會使用新的 range。": "Saved. Arrows recorded from now on use the new range.",
+  "「{angle}」重複了，同一個角度只能選一次。": "“{angle}” is duplicated — each angle can only be used once.",
+  "近 {days} 日沒有關節角度出界，繼續保持。": "No joint angles out of range in the last {days} days. Keep it up.",
+  "開啟鏡頭後，每射完一支箭會即時重播，並自動記錄。": "Once the camera is on, every arrow is replayed instantly and recorded automatically.",
+  "關節數目多於可接駁的角度，請在「設定」自行選擇。": "More joints than available angles — please choose them in Settings.",
+  "隱藏畫面上的骨架與角度數字（偵測與計數仍會運作）": "Hide the skeleton and angle numbers on screen (detection and counting keep working)",
+  "今日 {total} 支 · 成功率 {rate}": "Today {total} · {rate} success",
+  "已計一支：有效練習 ✓（今日 {count} 支）": "Recorded: effective ✓ (today: {count})",
+  "這個數字可以幫你看出哪個關節最需要調整或再加練習。": "This shows which joint needs the most adjustment or extra practice.",
+  "刪除後，當天的總數與有效練習數會立即更新，無法復原。": "The day's totals update immediately and this cannot be undone.",
+  "未取得鏡頭權限。請在瀏覽器允許使用鏡頭，然後重新開啟。": "Camera permission was not granted. Allow camera access in your browser, then turn the camera on again.",
+  "即時畫面模式：可看到自己的骨架與角度；延遲錄影仍會繼續。": "Live view: see your own skeleton and angles; delayed recording continues in the background.",
+  "所有紀錄都保存在伺服器，可直接選擇日期查看當天每一支箭。": "All records are kept on the server — pick a date to review that day arrow by arrow.",
+  "未能清楚看到你 — 請稍微後退，讓要量度的關節全部入鏡。": "Cannot see you clearly — step back a little so every measured joint is in frame.",
+  "無法讀取鏡頭（可能被其他程式使用）。請關閉該程式後再試。": "Cannot read the camera (another app may be using it). Close that app and try again.",
+  "金色 = 有效練習，紅色 = fail（同一天疊加計算）": "Gold = effective, red = fail (stacked per day)",
+  "鏡頭看不到的關節（例如半身取景看不到髖關節）不會計入判斷。": "Joints the camera cannot see (for example hips in a waist-up shot) are not part of the judgement.",
+  "此瀏覽器無法錄影，延遲回顧不可用（鏡頭偵測與計數仍會運作）。": "This browser cannot record video, so delayed review is unavailable (detection and counting still work).",
+  "找不到可用的鏡頭。請檢查鏡頭是否已連接，或是否被其他程式佔用。": "No available camera found. Check that it is connected and not in use by another app.",
+  "已計一支：fail（{joints} out of range）": "Recorded: fail ({joints} out of range)",
+  "有效練習 {success} 支 · fail {fail} 支": "{success} effective · {fail} fail",
+  "這支不計入有效練習。延遲鏡頭已保留剛才那支箭的片段，可以慢慢查看。": "This arrow does not count as effective practice. The delayed camera kept that arrow's clip so you can review it.",
+  "頸角度 {angle}° · 下巴距離 {distance} 肩寬": "Neck angle {angle}° · Chin distance {distance} shoulder widths",
+  "無法載入你的關節設定。為免清除原有設定，暫時不能修改，請先重試一次。": "Could not load your joint settings. Editing is disabled so your existing settings are not overwritten — please try again.",
+  "尚未選擇要量度的關節角度 — 請到「設定」選擇（例如左肩關節、左肘關節）。": "No joint angles selected yet — choose them in Settings (for example left shoulder, left elbow).",
+  "本月 {month}：{success} 支有效 · 共 {total} 支": "This month ({month}): {success} effective · {total} total",
+  "自動數箭需要每個關節都選定一個鏡頭角度（未選定的關節，鏡頭沒有數值可判斷）。": "Auto counting needs one camera angle per joint (joints without one have no value to judge).",
+  "鏡頭放在側面並與你成一直線，能拍到整個上半身與拉弓的手臂，擺好後便無需再調整。": "Place the camera to your side, in line with you, framing the upper body and drawing arm — then leave it alone.",
+  "共 {total} 支 · 有效 {success} · fail {fail}": "{total} total · {success} effective · {fail} fail",
+  "判斷準則：拉弦手停在下巴＝滿弓（需穩定 0.8 秒）；掠過頸線移至頸後＝完成一支箭。": "Rule: the draw hand at the chin means anchored (hold for 0.8 s); crossing the neck line to behind the neck completes an arrow.",
+  "角度以度數（°）為單位。一支箭的全部關節角度都落在你設定的 range 內，才當作有效練習。": "Angles are in degrees (°). An arrow counts as effective practice only when all of its joint angles sit inside your range.",
+  "偵測到放箭，但角度不清楚（可能有關節被遮住），因此沒有記錄這支。請稍微後退，讓要量度的關節全部入鏡。": "A release was detected but the angles were unclear (a joint may be hidden), so this arrow was not recorded. Step back a little so every measured joint is in frame.",
+  "會刪除今日第 {index} 支箭（{result}）{auto}，數字會立即更新，刪除後無法復原。": "This deletes arrow {index} of today ({result}){auto}. Counts update immediately and it cannot be undone.",
+  "你的關節設定與每一支箭的紀錄只存在於你的帳號，其他人登入自己的帳號看不到。明天或換一部電腦登入，同樣查看得到。": "Your joint settings and every arrow live in your account only; others cannot see them. They are still here tomorrow or on another computer.",
+  "部分關節仍使用預設 0–180°。請填寫標準值（例如肩 170–180、肘 90–110、腕 165–180），判斷才準確。": "Some joints still use the default 0–180°. Fill in standard values (for example shoulder 170–180, elbow 90–110, wrist 165–180) for accurate judgement.",
+  "用戶名 2–20 個字元（中英文、數字、底線），密碼最少 6 個字元。紀錄只屬於你自己的帳號，明天或換一部裝置登入都查看得到。": "Username 2–20 characters (letters, numbers, underscore); password at least 6 characters. Records belong to your account only and are still here tomorrow or on another device.",
+  "最多 12 個關節角度。改動只影響之後記錄的箭；先前的紀錄會保留當時使用的 range。鏡頭看不到的關節不會計入判斷，所以不怕鏡頭一時被遮住。": "Up to 12 joint angles. Changes only affect arrows recorded afterwards; earlier records keep the range used at the time. Joints the camera cannot see are not judged, so a temporarily hidden joint is fine.",
+  "尚未設定關節角度 range。目前使用預設 0–180°，幾乎所有角度都會當作成功 — 請到設定頁填寫你自己（或教練）訂定的上下限，自動判斷才有意義。": "No joint angle range set yet. The default 0–180° treats almost every angle as a success — set your own (or your coach's) limits in Settings so the judgement is meaningful.",
+  "填寫你認為的重點關節點：一支箭的全部關節角度都落在 range 內，才當作有效練習；有任何一個 out of range 就當作 fail，不計入有效練習。": "Choose the joints that matter to you. An arrow only counts as effective practice when all of its joint angles fall inside the range; any angle out of range means fail and it does not count.",
+  "無法啟動鏡頭偵測：{message}。若為模型載入失敗，請檢查網絡能否連線至 cdn.jsdelivr.net 與 storage.googleapis.com。": "Could not start camera detection: {message}. If the model failed to load, check that cdn.jsdelivr.net and storage.googleapis.com are reachable.",
+  "影像只在你裝置上計算與錄影，不會上傳。判斷規則：滿弓姿勢需穩定 0.8 秒以上才當作一支箭；量得到的關節角度全部落在你設定的 range 內＝有效練習。如誤計，可在右側「撤銷上一支」。": "Video is processed and recorded only on your device and is never uploaded. Rule: a full-draw pose must hold for at least 0.8 s to count as an arrow; all measured joint angles inside your range means effective practice. Use Undo on the right if something was counted by mistake.",
+  "控制與設定": "Controls & settings",
+  "偵測詳情": "Detection details",
+  "修改關節與 range": "Edit joints & ranges",
+  "{count} 個關節": "{count} joints",
+  "延遲 {seconds} 秒 · {mode}": "{seconds} s delay · {mode}",
+  "支有效練習 · 今日共 {total} 支": "effective · {total} today",
+  "影像只在你裝置上處理，不會上傳。滿弓穩定 0.8 秒才當一支箭；量到的關節角度全部在 range 內＝有效練習。":
+    "Video is processed on your device and never uploaded. A full draw must hold for 0.8 s to count as an arrow; all measured joint angles inside your range = effective practice.",
+  "尚未設定關節角度 range，現用預設 0–180°。填好標準值，判斷才有意義。":
+    "No joint range set yet — using the default 0–180°. Enter your own standards so the count means something.",
+  "尚未設定關節 range（現用 0–180°），判斷未準確。":
+    "No joint range set (using 0–180°) — the count is not accurate yet.",
+  "鏡頭放在側面並與你成一直線，能拍到整個上半身與拉弓的手臂。":
+    "Place the camera to your side, in line with you, so it sees your upper body and drawing arm.",
+
+  "低（要穩定 1.2 秒，最穩陣）": "Low (hold 1.2 s — strictest)",
+  "中（標準：穩定 0.8 秒）": "Normal (hold 0.8 s)",
+  "高（只要 0.45 秒，反應快但可能誤計）": "High (0.45 s — quick but may miscount)",
+  "本機使用者": "Local users",
+  "使用者": "Users",
+  "使用中": "Active",
+  "切換": "Switch",
+  "改名": "Rename",
+  "儲存": "Save",
+  "新增": "Add",
+  "新使用者名字": "New user name",
+  "刪除使用者": "Delete user",
+  "刪除「{name}」？": "Delete “{name}”?",
+  "呢位使用者嘅所有關節設定同箭數紀錄會一併刪除，無法復原。":
+    "This user's joint settings and arrow records will be deleted too. This cannot be undone.",
+  "紀錄只存喺呢部裝置，唔會上傳，亦冇帳號。換機或清除瀏覽器資料之前，請先匯出備份。":
+    "Records stay on this device only — no upload, no account. Export a backup before changing devices or clearing browser data.",
+  "匯出備份": "Export backup",
+  "匯入備份": "Import backup",
+  "已匯出備份。": "Backup exported.",
+  "已匯入 {count} 位使用者嘅紀錄。": "Imported records for {count} user(s).",
+  "已新增使用者。": "User added.",
+  "已改名。": "Renamed.",
+  "已切換使用者。": "Switched user.",
+  "已刪除使用者。": "User deleted.",
+
+  "放大": "Bigger",
+  "退出": "Exit",
+  "填滿": "Fill",
+  "完整": "Fit",
+  "放大畫面": "Fill the screen",
+  "退出放大": "Exit full screen",
+  "填滿畫面": "Crop to fill",
+  "顯示完整畫面": "Show the whole frame",
+  "填滿（裁切）": "Fill (crop)",
+  "返回控制與設定": "Back to controls & settings",
+  "切換至即時畫面": "Switch to live view",
+  "切換至延遲回顧": "Switch to delayed view",
+
+};
+
+let current: Lang = "zh";
+const listeners = new Set<() => void>();
+
+export function getLang(): Lang {
+  return current;
+}
+
+export function isLang(value: unknown): value is Lang {
+  return value === "zh" || value === "en";
+}
+
+export function setLang(lang: Lang): void {
+  if (lang === current) return;
+  current = lang;
+  listeners.forEach(listener => listener());
+}
+
+export function subscribeLang(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+/**
+ * 翻譯一段文案：中文直接回原文，英文查表。
+ * `{name}` 形式嘅佔位符用 vars 代入。
+ */
+export function tr(text: string, vars?: Record<string, string | number>): string {
+  const template = current === "en" ? EN[text] ?? text : text;
+  if (!vars) return template;
+  return template.replace(/\{(\w+)\}/g, (match, key: string) =>
+    Object.prototype.hasOwnProperty.call(vars, key) ? String(vars[key]) : match,
+  );
+}
+
+/** 對照表內容（測試用：確認每個 tr() 都有英文）。 */
+export function dictionary(): Record<string, string> {
+  return EN;
+}

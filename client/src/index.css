@@ -1,0 +1,276 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  /* 靶場配色：墨綠底 + 靶心金 + 命中綠 / 失手紅 */
+  --color-target-gold: oklch(0.8 0.14 84);
+  --color-target-gold-dim: oklch(0.52 0.08 84);
+  --color-success: oklch(0.77 0.15 158);
+  --color-fail: oklch(0.68 0.17 28);
+
+  --font-sans: "Noto Sans HK", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Barlow Condensed", "Noto Sans HK", ui-sans-serif, sans-serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+/* 呢個應用係「室內靶場」嘅暗色調，所以 light / dark 用同一套值。 */
+:root,
+.dark {
+  --radius: 0.75rem;
+
+  --background: oklch(0.185 0.012 100);
+  --foreground: oklch(0.955 0.008 95);
+  --card: oklch(0.225 0.013 100);
+  --card-foreground: oklch(0.955 0.008 95);
+  --popover: oklch(0.225 0.013 100);
+  --popover-foreground: oklch(0.955 0.008 95);
+  --secondary: oklch(0.27 0.014 100);
+  --secondary-foreground: oklch(0.93 0.008 95);
+  --muted: oklch(0.26 0.013 100);
+  --muted-foreground: oklch(0.71 0.013 100);
+  --accent: oklch(0.3 0.02 95);
+  --accent-foreground: oklch(0.96 0.01 95);
+  --destructive: oklch(0.62 0.19 28);
+  --destructive-foreground: oklch(0.98 0.01 95);
+  --border: oklch(0.33 0.013 100);
+  --input: oklch(0.35 0.014 100);
+  --ring: oklch(0.8 0.14 84);
+
+  --primary: oklch(0.8 0.14 84);
+  --primary-foreground: oklch(0.2 0.02 84);
+
+  --chart-1: oklch(0.8 0.14 84);
+  --chart-2: oklch(0.77 0.15 158);
+  --chart-3: oklch(0.68 0.17 28);
+  --chart-4: oklch(0.62 0.1 84);
+  --chart-5: oklch(0.5 0.02 100);
+
+  --sidebar: oklch(0.21 0.012 100);
+  --sidebar-foreground: oklch(0.955 0.008 95);
+  --sidebar-primary: oklch(0.8 0.14 84);
+  --sidebar-primary-foreground: oklch(0.2 0.02 84);
+  --sidebar-accent: oklch(0.27 0.014 100);
+  --sidebar-accent-foreground: oklch(0.955 0.008 95);
+  --sidebar-border: oklch(0.33 0.013 100);
+  --sidebar-ring: oklch(0.8 0.14 84);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-sans);
+    /* 靶道地面嘅淡淡橫線 + 頭頂一束暖光，唔搶內容。 */
+    background-image:
+      radial-gradient(
+        ellipse 70% 45% at 50% -8%,
+        color-mix(in oklab, oklch(0.8 0.14 84) 9%, transparent),
+        transparent 70%
+      ),
+      repeating-linear-gradient(
+        to bottom,
+        transparent 0 43px,
+        color-mix(in oklab, oklch(0.955 0.008 95) 3.5%, transparent) 43px 44px
+      );
+    background-attachment: fixed;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [type="button"]:not(:disabled),
+  [type="submit"]:not(:disabled),
+  [type="reset"]:not(:disabled),
+  a[href],
+  select:not(:disabled),
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled) {
+    @apply cursor-pointer;
+  }
+
+  /* 大數字用窄身字，睇落似計分牌。 */
+  .numeral {
+    font-family: var(--font-display);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.01em;
+  }
+}
+
+@layer components {
+  .container {
+    width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .flex {
+    min-height: 0;
+    min-width: 0;
+  }
+
+  /* 靶紙：同心圓 + 十字準星嘅淡淡底紋。 */
+  .target-paper {
+    background-image:
+      radial-gradient(circle at 50% 42%, oklch(0.8 0.14 84 / 0.1) 0%, transparent 62%),
+      repeating-radial-gradient(
+        circle at 50% 42%,
+        transparent 0 26px,
+        oklch(0.955 0.008 95 / 0.045) 26px 27px
+      );
+  }
+
+  @media (min-width: 640px) {
+    .container {
+      padding-left: 1.5rem;
+      padding-right: 1.5rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .container {
+      padding-left: 2rem;
+      padding-right: 2rem;
+      max-width: 1180px;
+    }
+  }
+}
+
+.training-main.container {
+  max-width: none;
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+  padding-top: 0.75rem;
+}
+
+.camera-toolbar {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+  padding-left: max(0.75rem, env(safe-area-inset-left));
+  padding-right: max(0.75rem, env(safe-area-inset-right));
+}
+.camera-tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.5rem 0.625rem;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 60%);
+  color: white;
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+  backdrop-filter: blur(8px);
+}
+.camera-tool:focus-visible {
+  outline: 2px solid var(--color-target-gold);
+  outline-offset: 2px;
+}
+.camera-shot-dots,
+.camera-count {
+  bottom: calc(4rem + env(safe-area-inset-bottom));
+}
+
+@media print {
+  body {
+    background-image: none;
+  }
+}
+
+/* 練習中：收埋手機底部導覽，鏡頭畫面可以用盡成個螢幕 */
+html.detecting .mobile-nav {
+  display: none;
+}
+html.detecting main {
+  padding-bottom: 1rem;
+}
+
+/* 框使用可用螢幕；影片與骨架以相同 object-fit 保持串流比例。 */
+.cam-stage {
+  aspect-ratio: var(--cam-aspect, 3 / 4);
+}
+@media (min-width: 1024px) {
+  .cam-stage {
+    aspect-ratio: var(--cam-aspect, 16 / 9);
+  }
+}
+
+/* 專注模式：鏡頭畫面用到成個螢幕，其他嘢全部收埋 */
+html.focus-cam .app-header,
+html.focus-cam .app-footer,
+html.focus-cam .mobile-nav,
+html.focus-cam .hide-in-focus {
+  display: none !important;
+}
+html.focus-cam main {
+  padding: 0 !important;
+  max-width: none !important;
+}
+html.focus-cam .focus-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  width: 100vw;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: #000;
+}
+html.focus-cam body {
+  overflow: hidden;
+}
+
+/* 專注模式：企遠都睇得到今日箭數 */
+html.focus-cam .hud-count {
+  font-size: 2.75rem;
+}

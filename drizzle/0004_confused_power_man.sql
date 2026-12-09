@@ -1,0 +1,1 @@
+ALTER TABLE `joints` MODIFY COLUMN `detectionKey` varchar(32) NOT NULL DEFAULT 'none';

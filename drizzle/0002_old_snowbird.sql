@@ -1,0 +1,1 @@
+ALTER TABLE `joints` ADD `detectionKey` varchar(16) DEFAULT 'none' NOT NULL;

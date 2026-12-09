@@ -1,0 +1,4 @@
+# 此檔案僅供參考，並非已設定的網域。
+# 本專案使用 GitHub Actions 發布，自訂網域請在 repository Settings → Pages 設定。
+# Actions 模式不需要 CNAME 檔案，不用改名或填入此範例。
+# DNS 的 CNAME 紀錄是另一項設定，詳見 docs/github-pages.md。
