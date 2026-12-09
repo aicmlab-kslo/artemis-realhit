@@ -283,3 +283,27 @@ html.focus-cam body {
 html.focus-cam .hud-count {
   font-size: 2.75rem;
 }
+
+/* 關於頁：逐段對齊，滾一下停在下一段頂部。 */
+html.about-snap {
+  scroll-snap-type: y proximity;
+  scroll-behavior: smooth;
+}
+
+.about-section {
+  scroll-snap-align: start;
+  scroll-margin-top: 4.5rem;
+}
+
+@media (min-width: 640px) {
+  .about-section {
+    scroll-margin-top: 7.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.about-snap {
+    scroll-snap-type: none;
+    scroll-behavior: auto;
+  }
+}

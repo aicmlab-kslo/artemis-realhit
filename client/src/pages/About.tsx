@@ -4,6 +4,7 @@ import { tr } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { ArrowRight, Camera, Focus, Instagram, Mail, Rewind, Scan, Smartphone, Target } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Link } from "wouter";
 
 const IMAGE_BASE = `${import.meta.env.BASE_URL ?? "/"}about/`;
@@ -52,9 +53,13 @@ const SETUP: { icon: LucideIcon; title: string; body: string }[] = [
 
 const ROLES = ["AI Coding Makers LAB 主席", "學校射箭隊隊長", "香港青少年射箭集訓隊成員"];
 
-function Eyebrow({ children }: { children: string }) {
+function Eyebrow({ index, children }: { index: string; children: string }) {
   return (
-    <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-target-gold">{children}</p>
+    <p className="flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.28em] text-target-gold">
+      <span className="numeral">{index}</span>
+      <span className="h-px w-6 bg-target-gold/40" aria-hidden="true" />
+      {children}
+    </p>
   );
 }
 
@@ -77,10 +82,37 @@ function FeatureCard({ icon: Icon, title, body }: { icon: LucideIcon; title: str
 }
 
 export default function About() {
+  const [active, setActive] = useState("product");
+
+  // 逐段對齊：滾到下一段時停在該段頂部，而不是把幾段擠在一起。
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.add("about-snap");
+    return () => root.classList.remove("about-snap");
+  }, []);
+
+  // 分節導覽跟著目前段落亮起。
+  useEffect(() => {
+    const sections = ["product", "developer", "organisation"]
+      .map(id => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null);
+    if (sections.length === 0 || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      entries => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) setActive(entry.target.id);
+        }
+      },
+      { rootMargin: "-40% 0px -55% 0px" },
+    );
+    sections.forEach(section => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <AppShell>
-      <article className="about-page">
-        <section className="target-paper relative overflow-hidden rounded-3xl border border-border/60 bg-card/40 px-5 py-10 sm:px-10 sm:py-14">
+      <article>
+        <section className="about-section target-paper relative flex min-h-[calc(100dvh-8.5rem)] flex-col justify-center overflow-hidden rounded-3xl border border-border/60 bg-card/40 px-5 py-10 sm:min-h-[calc(100dvh-5rem)] sm:px-10 sm:py-14">
           <div
             className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full border border-target-gold/20"
             aria-hidden="true"
@@ -136,15 +168,24 @@ export default function About() {
             <a
               key={item.href}
               href={item.href}
-              className="whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-background/60 hover:text-foreground"
+              aria-current={active === item.href.slice(1) ? "true" : undefined}
+              className={cn(
+                "whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition-colors",
+                active === item.href.slice(1)
+                  ? "bg-background/70 text-foreground"
+                  : "text-muted-foreground hover:bg-background/60 hover:text-foreground",
+              )}
             >
               {tr(item.key)}
             </a>
           ))}
         </nav>
 
-        <section id="product" className="scroll-mt-28 pt-12">
-          <Eyebrow>{tr("產品")}</Eyebrow>
+        <section
+          id="product"
+          className="about-section flex min-h-[calc(100dvh-8.5rem)] flex-col justify-center py-12 sm:min-h-[calc(100dvh-5rem)] sm:py-16"
+        >
+          <Eyebrow index="01">{tr("產品")}</Eyebrow>
           <SectionTitle>{tr("射完一支箭，三個答案。")}</SectionTitle>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
             {tr("由開鏡頭到記錄，全程免手動；影像只在你的裝置上處理。")}
@@ -156,27 +197,40 @@ export default function About() {
             ))}
           </div>
 
-          <div className="mt-4 rounded-2xl border border-border/60 bg-background/30 p-5">
-            <h3 className="text-sm font-semibold tracking-wide text-foreground">{tr("開始前")}</h3>
-            <ol className="mt-4 grid gap-4 sm:grid-cols-3">
-              {SETUP.map((step, index) => (
-                <li key={step.title} className="flex gap-3">
-                  <span className="numeral mt-0.5 text-xs text-target-gold">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <div>
-                    <p className="text-sm font-medium text-foreground">{tr(step.title)}</p>
-                    <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{tr(step.body)}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </div>
+          <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+            <div className="flex flex-col justify-center rounded-2xl border border-border/60 bg-background/30 p-5">
+              <h3 className="text-sm font-semibold tracking-wide text-foreground">{tr("開始前")}</h3>
+              <ol className="mt-4 grid gap-4 sm:grid-cols-3">
+                {SETUP.map((step, index) => (
+                  <li key={step.title} className="flex gap-3">
+                    <span className="numeral mt-0.5 text-xs text-target-gold">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <div>
+                      <p className="text-sm font-medium text-foreground">{tr(step.title)}</p>
+                      <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{tr(step.body)}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
 
+            <figure className="hidden overflow-hidden rounded-2xl border border-border/60 lg:block">
+              <img
+                src={`${IMAGE_BASE}classroom-demo.jpg`}
+                alt={tr("課堂示範：向同學講解即時回看。")}
+                loading="lazy"
+                className="h-full w-full object-cover"
+              />
+            </figure>
+          </div>
         </section>
 
-        <section id="developer" className="scroll-mt-28 pt-14">
-          <Eyebrow>{tr("開發者")}</Eyebrow>
+        <section
+          id="developer"
+          className="about-section flex min-h-[calc(100dvh-8.5rem)] flex-col justify-center py-12 sm:min-h-[calc(100dvh-5rem)] sm:py-16"
+        >
+          <Eyebrow index="02">{tr("開發者")}</Eyebrow>
           <SectionTitle>{tr("由射箭隊走到編程。")}</SectionTitle>
 
           <div className="mt-6 grid gap-6 sm:grid-cols-[minmax(0,240px)_minmax(0,1fr)] sm:gap-8">
@@ -185,7 +239,7 @@ export default function About() {
                 src={`${IMAGE_BASE}developer-cherry.jpg`}
                 alt={tr("王芊茹 Cherry Wang")}
                 loading="lazy"
-                className="h-64 w-full object-cover object-[50%_22%] sm:h-auto sm:aspect-[3/4] sm:object-center"
+                className="aspect-[3/4] w-full object-cover object-center"
               />
             </figure>
 
@@ -223,29 +277,33 @@ export default function About() {
           </div>
         </section>
 
-        <section id="organisation" className="scroll-mt-28 pt-14">
-          <Eyebrow>{tr("學會")}</Eyebrow>
+        <section
+          id="organisation"
+          className="about-section flex min-h-[calc(100dvh-8.5rem)] flex-col justify-center py-12 sm:min-h-[calc(100dvh-5rem)] sm:py-16"
+        >
+          <Eyebrow index="03">{tr("學會")}</Eyebrow>
           <SectionTitle>AI Coding Makers LAB</SectionTitle>
 
-          <div className="mt-6 overflow-hidden rounded-2xl border border-border/60 bg-card/40">
-            <img
-              src={`${IMAGE_BASE}archery-action.jpg`}
-              alt={tr("在室內靶場練習的一箭。")}
-              loading="lazy"
-              className="aspect-[16/9] w-full object-cover sm:aspect-[21/9]"
-            />
-            <div className="grid gap-6 p-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,260px)] sm:p-6">
-              <div>
-                <h3 className="text-lg font-semibold text-foreground">{tr("AI 編程創科學會")}</h3>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {tr("HKMA K S Lo College 香港管理專業協會羅桂祥中學")}
-                </p>
-                <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-                  {tr("以生成式 AI 為協同工具，降低編程的技術門檻，引導學生由科技的用家變成創造者。")}
-                </p>
-              </div>
+          <div className="mt-6 grid gap-4 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
+            <figure className="overflow-hidden rounded-2xl border border-border/60 bg-card/40">
+              <img
+                src={`${IMAGE_BASE}society-group.jpg`}
+                alt={tr("AI 編程創科學會成員合照。")}
+                loading="lazy"
+                className="aspect-[4/3] w-full object-cover object-center"
+              />
+            </figure>
 
-              <dl className="space-y-3 text-sm">
+            <div className="flex flex-col rounded-2xl border border-border/60 bg-card/40 p-5 sm:p-6">
+              <h3 className="text-lg font-semibold text-foreground">{tr("AI 編程創科學會")}</h3>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {tr("HKMA K S Lo College 香港管理專業協會羅桂祥中學")}
+              </p>
+              <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+                {tr("以生成式 AI 為協同工具，降低編程的技術門檻，引導學生由科技的用家變成創造者。")}
+              </p>
+
+              <dl className="mt-auto space-y-3 pt-5 text-sm">
                 <div>
                   <dt className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
                     {tr("成立")}
@@ -284,18 +342,18 @@ export default function About() {
               </dl>
             </div>
           </div>
-        </section>
 
-        <section className="mt-12 flex flex-col items-start justify-between gap-4 rounded-2xl border border-target-gold/30 bg-target-gold/5 p-6 sm:flex-row sm:items-center">
-          <div>
-            <p className="text-lg font-semibold text-foreground">{tr("準備好，就射第一箭。")}</p>
-            <p className={cn("mt-1 text-sm text-muted-foreground")}>
-              {tr("開鏡頭、選角度、填範圍，其餘交給畫面。")}
-            </p>
+          <div className="mt-8 flex flex-col items-start justify-between gap-4 rounded-2xl border border-target-gold/30 bg-target-gold/5 p-6 sm:flex-row sm:items-center">
+            <div>
+              <p className="text-lg font-semibold text-foreground">{tr("準備好，就射第一箭。")}</p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {tr("開鏡頭、選角度、填範圍，其餘交給畫面。")}
+              </p>
+            </div>
+            <Button asChild size="lg">
+              <Link href="/">{tr("開始練習")}</Link>
+            </Button>
           </div>
-          <Button asChild size="lg">
-            <Link href="/">{tr("開始練習")}</Link>
-          </Button>
         </section>
       </article>
     </AppShell>
