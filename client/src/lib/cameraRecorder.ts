@@ -1,6 +1,20 @@
 export const CAMERA_RECORDING_MAX_MS = 5 * 60 * 1000;
-export const CAMERA_RECORDING_MAX_BYTES = 64 * 1024 * 1024;
-export const CAMERA_RECORDING_BITRATE = 1_500_000;
+export const CAMERA_RECORDING_MAX_BYTES = 192 * 1024 * 1024;
+/** 720p 的預設位元率；1080p 會自動提高，見 cameraRecordingBitrate()。 */
+export const CAMERA_RECORDING_BITRATE = 5_000_000;
+
+/**
+ * 按鏡頭實際解像度決定位元率：1080p 用 8 Mbps，720p 用 5 Mbps，
+ * 更低解像度用 2.5 Mbps。舊值 1.5 Mbps 在 1080p 會嚴重起格。
+ */
+export function cameraRecordingBitrate(track?: MediaStreamTrack | null): number {
+  const settings = track?.getSettings?.() ?? {};
+  const pixels = (settings.width ?? 0) * (settings.height ?? 0);
+  if (pixels >= 1_800_000) return 8_000_000;
+  if (pixels >= 800_000) return CAMERA_RECORDING_BITRATE;
+  if (pixels > 0) return 2_500_000;
+  return CAMERA_RECORDING_BITRATE;
+}
 // Reserve 4 MiB for native final data/container metadata, without slicing chunks.
 const STOP_AT_BYTES = CAMERA_RECORDING_MAX_BYTES - 4 * 1024 * 1024;
 const STOP_RETRY_MS = 5_000;
@@ -350,7 +364,7 @@ export function createCameraRecorderController(
       try {
         const recorder = new env.MediaRecorder(video, {
           mimeType,
-          videoBitsPerSecond: CAMERA_RECORDING_BITRATE,
+          videoBitsPerSecond: cameraRecordingBitrate(tracks[0]),
         });
         session = {
           recorder,

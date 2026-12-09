@@ -5,6 +5,7 @@ import {
   CAMERA_RECORDING_MAX_MS,
   cameraRecordingExtension,
   cameraRecordingMimeTypes,
+  cameraRecordingBitrate,
   createCameraRecorderController,
   triggerCameraRecordingDownload,
   type CameraMediaRecorder,
@@ -870,3 +871,12 @@ describe("pending clips, local downloads and cleanup", () => {
     }
   );
 });
+  it("scales the bitrate with the camera resolution", () => {
+    const track = (width: number, height: number) =>
+      ({ getSettings: () => ({ width, height }) }) as unknown as MediaStreamTrack;
+    expect(cameraRecordingBitrate(track(1920, 1080))).toBe(8_000_000);
+    expect(cameraRecordingBitrate(track(1080, 1920))).toBe(8_000_000);
+    expect(cameraRecordingBitrate(track(1280, 720))).toBe(CAMERA_RECORDING_BITRATE);
+    expect(cameraRecordingBitrate(track(640, 480))).toBe(2_500_000);
+    expect(cameraRecordingBitrate(null)).toBe(CAMERA_RECORDING_BITRATE);
+  });

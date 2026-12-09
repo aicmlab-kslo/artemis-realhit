@@ -221,14 +221,15 @@ export function usePoseDetection({ videoRef, angleIds, onFrame, onAngles, side }
         video: portrait
           ? {
               facingMode: "user",
-              width: { ideal: 720 },
-              height: { ideal: 1280 },
-              aspectRatio: { ideal: 3 / 4 },
+              // 直向要 1080 闊：平板全螢幕顯示時，720 會明顯起格。
+              width: { ideal: 1080 },
+              height: { ideal: 1920 },
+              aspectRatio: { ideal: 9 / 16 },
             }
           : {
               facingMode: "user",
-              width: { ideal: 1280 },
-              height: { ideal: 720 },
+              width: { ideal: 1920 },
+              height: { ideal: 1080 },
               aspectRatio: { ideal: 16 / 9 },
             },
         audio: false,

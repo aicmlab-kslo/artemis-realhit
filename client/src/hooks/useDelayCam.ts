@@ -6,12 +6,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
  * 舊做法係 MediaRecorder 分段錄影、再播「最新一段」，結果每段播到尾就會追返上去再跳返，
  * 換段時兩條 <video> 又同時解碼，畫面就卡同跳。
  *
- * 新做法：由鏡頭抽格，每格縮細成 ImageBitmap 放入環形緩衝（唔經 JPEG 編碼，所以唔會慢）；
- * 播放時每一格都攞「而家減延遲秒數」嗰一刻嘅緩衝格。延遲固定，唔會追返上去，
- * 全程只有一個 canvas 喺畫。
+ * 之後改為由鏡頭抽格、每格縮成 ImageBitmap 放入環形緩衝。做法穩定，但每格都係
+ * 未壓縮點陣圖，400 像素闊已經用掉大量記憶體，所以延遲畫面一直偏矇。
  *
- * 記憶體：每格闊度固定，總格數有上限；延遲越長，每秒格數自動調低，
- * 保證緩衝唔會爆（iPad 都夠用）。
+ * 現在每格先壓成 JPEG（品質 0.72）才入緩衝：同一記憶體可以容納 720 像素闊、
+ * 18fps 的畫面，延遲畫面清晰得多；播放時才解碼，每次只解一格。
+ * 延遲固定，唔會追返上去，全程只有一個 canvas 喺畫。
  */
 
 export type DelayCamOptions = {
@@ -21,10 +21,12 @@ export type DelayCamOptions = {
   delaySeconds: number;
   /** 開咗鏡頭就開始抽格。 */
   enabled: boolean;
-  /** 目標每秒格數（會按記憶體上限自動下調）。 */
+  /** 目標每秒格數。 */
   fps?: number;
   /** 緩衝畫面嘅最大闊度（像素）。 */
   width?: number;
+  /** JPEG 品質（0–1）。 */
+  quality?: number;
 };
 
 export type DelayCamState = {
@@ -32,29 +34,30 @@ export type DelayCamState = {
   canvasRef: React.RefObject<HTMLCanvasElement | null>;
   /** 已經有畫面可以顯示。 */
   ready: boolean;
-  /** 實際每秒格數（可能低過目標）。 */
+  /** 實際每秒格數。 */
   fps: number;
 };
 
 type Frame = {
-  bitmap: ImageBitmap;
+  blob: Blob;
   at: number;
 };
 
 const DEFAULT_FPS = 18;
-const DEFAULT_WIDTH = 400;
-/** 緩衝總記憶體上限（bytes）。畫面愈大，格數愈少。 */
-const MEMORY_BUDGET = 45 * 1024 * 1024;
+const DEFAULT_WIDTH = 720;
+const DEFAULT_QUALITY = 0.72;
+/** 緩衝最多保留幾多格；延遲再長都唔會無限增長。 */
+const MAX_FRAMES = 240;
 /** 緩衝多留幾秒，方便射手臨時加大延遲。 */
 const HEADROOM_SECONDS = 1;
 const MIN_FPS = 10;
 
-function framePlan(width: number, fps: number, delaySeconds: number) {
+/** 按延遲秒數決定緩衝格數；抽格 fps 不變，只限制最長保留時間。 */
+export function delayFramePlan(fps: number, delaySeconds: number) {
+  const effectiveFps = Math.max(MIN_FPS, Math.round(fps));
   const seconds = Math.max(1, delaySeconds) + HEADROOM_SECONDS;
-  const frameBytes = width * Math.round(width * 0.75) * 4;
-  const maxFrames = Math.max(30, Math.floor(MEMORY_BUDGET / frameBytes));
-  const effectiveFps = Math.max(MIN_FPS, Math.min(fps, Math.floor(maxFrames / seconds)));
-  return { effectiveFps, frameBytes, maxFrames, seconds };
+  const maxFrames = Math.min(MAX_FRAMES, Math.max(30, Math.ceil(seconds * effectiveFps)));
+  return { effectiveFps, maxFrames, seconds };
 }
 
 export function useDelayCam({
@@ -63,6 +66,7 @@ export function useDelayCam({
   enabled,
   fps = DEFAULT_FPS,
   width = DEFAULT_WIDTH,
+  quality = DEFAULT_QUALITY,
 }: DelayCamOptions): DelayCamState {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const framesRef = useRef<Frame[]>([]);
@@ -74,12 +78,11 @@ export function useDelayCam({
 
   delayRef.current = delaySeconds;
 
-  const plan = framePlan(width, fps, delaySeconds);
+  const plan = delayFramePlan(fps, delaySeconds);
   const effectiveFps = plan.effectiveFps;
   const maxFrames = plan.maxFrames;
 
   const clearFrames = useCallback(() => {
-    framesRef.current.forEach(frame => frame.bitmap.close());
     framesRef.current = [];
     drawnRef.current = null;
     if (readyRef.current) {
@@ -88,7 +91,7 @@ export function useDelayCam({
     }
   }, []);
 
-  // 抽格：每隔 1/fps 秒由鏡頭抽一格，縮細之後直接轉成 ImageBitmap（唔經編碼）。
+  // 抽格：每隔 1/fps 秒由鏡頭抽一格，縮細後壓成 JPEG 才入緩衝。
   useEffect(() => {
     if (!enabled) {
       clearFrames();
@@ -96,10 +99,12 @@ export function useDelayCam({
     }
 
     let cancelled = false;
+    const scratch = document.createElement("canvas");
+    const context = scratch.getContext("2d");
 
     const grab = async () => {
       const video = videoRef.current;
-      if (cancelled || busyRef.current) return;
+      if (cancelled || busyRef.current || !context) return;
       if (!video || video.readyState < 2) return;
 
       const sourceWidth = video.videoWidth;
@@ -112,21 +117,20 @@ export function useDelayCam({
 
       busyRef.current = true;
       try {
-        const bitmap = await createImageBitmap(video, {
-          resizeWidth: frameWidth,
-          resizeHeight: frameHeight,
-          resizeQuality: "low",
-        });
-        if (cancelled) {
-          bitmap.close();
-          return;
+        if (scratch.width !== frameWidth || scratch.height !== frameHeight) {
+          scratch.width = frameWidth;
+          scratch.height = frameHeight;
         }
+        context.drawImage(video, 0, 0, frameWidth, frameHeight);
+        const blob = await new Promise<Blob | null>(resolve => {
+          scratch.toBlob(result => resolve(result), "image/jpeg", quality);
+        });
+        if (cancelled || !blob) return;
 
-        framesRef.current.push({ bitmap, at: performance.now() });
+        framesRef.current.push({ blob, at: performance.now() });
 
         while (framesRef.current.length > maxFrames) {
-          const dropped = framesRef.current.shift();
-          if (dropped) dropped.bitmap.close();
+          framesRef.current.shift();
         }
 
         if (!readyRef.current) {
@@ -148,18 +152,21 @@ export function useDelayCam({
       cancelled = true;
       window.clearInterval(interval);
     };
-  }, [enabled, effectiveFps, maxFrames, width, videoRef, clearFrames]);
+  }, [enabled, effectiveFps, maxFrames, width, quality, videoRef, clearFrames]);
 
   // 播放：每格都揀「而家減延遲」嗰一刻嘅緩衝格，所以延遲固定、唔會追返上去。
+  // 每次只解一格 JPEG，解碼期間唔會再排隊，避免慢機愈追愈落後。
   useEffect(() => {
     let handle = 0;
+    let decoding = false;
+    let cancelled = false;
 
     const render = () => {
       handle = window.requestAnimationFrame(render);
 
       const canvas = canvasRef.current;
       const frames = framesRef.current;
-      if (!canvas || frames.length === 0) return;
+      if (cancelled || decoding || !canvas || frames.length === 0) return;
 
       const target = performance.now() - delayRef.current * 1000;
       let pick: Frame | null = null;
@@ -173,27 +180,45 @@ export function useDelayCam({
       if (!pick) pick = frames[0];
       if (!pick || drawnRef.current === pick) return;
 
-      const { bitmap } = pick;
-      if (canvas.width !== bitmap.width || canvas.height !== bitmap.height) {
-        canvas.width = bitmap.width;
-        canvas.height = bitmap.height;
-      }
-      const context = canvas.getContext("2d");
-      if (!context) return;
-      context.drawImage(bitmap, 0, 0);
-      drawnRef.current = pick;
+      const chosen = pick;
+      decoding = true;
+      void createImageBitmap(chosen.blob)
+        .then(bitmap => {
+          if (cancelled) {
+            bitmap.close();
+            return;
+          }
+          if (canvas.width !== bitmap.width || canvas.height !== bitmap.height) {
+            canvas.width = bitmap.width;
+            canvas.height = bitmap.height;
+          }
+          const context = canvas.getContext("2d");
+          if (context) {
+            context.drawImage(bitmap, 0, 0);
+            drawnRef.current = chosen;
+          }
+          bitmap.close();
+        })
+        .catch(() => {
+          // 解碼失敗就跳過該格，下一格再試。
+        })
+        .finally(() => {
+          decoding = false;
+        });
     };
 
     handle = window.requestAnimationFrame(render);
-    return () => window.cancelAnimationFrame(handle);
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(handle);
+    };
   }, []);
 
   // 延遲改細：即刻清走多餘嘅舊格，唔好留住唔用嘅記憶體。
   useEffect(() => {
     const keepFrom = performance.now() - (delaySeconds + HEADROOM_SECONDS) * 1000;
     while (framesRef.current.length > 0 && framesRef.current[0].at < keepFrom) {
-      const dropped = framesRef.current.shift();
-      if (dropped) dropped.bitmap.close();
+      framesRef.current.shift();
     }
   }, [delaySeconds]);
 
