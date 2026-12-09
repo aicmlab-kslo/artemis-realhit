@@ -215,12 +215,12 @@ export default function About() {
               </ol>
             </div>
 
-            <figure className="hidden overflow-hidden rounded-2xl border border-border/60 lg:block">
+            <figure className="hidden overflow-hidden rounded-2xl border border-border/60 sm:block">
               <img
                 src={`${IMAGE_BASE}range-setup.jpg`}
                 alt={tr("靶場實景：平板架在腳架上，即時回看每一箭。")}
                 loading="lazy"
-                className="h-full w-full object-cover"
+                className="aspect-[16/9] w-full object-cover lg:aspect-auto lg:h-full"
               />
             </figure>
           </div>
