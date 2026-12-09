@@ -33,6 +33,20 @@ describe("i18n", () => {
     }
   });
 
+  it("主要英文操作說明保持簡短", () => {
+    const table = dictionary();
+    const keys = [
+      "紀錄僅儲存於本機，不會上傳。換機或清除瀏覽器資料前，請先匯出備份。",
+      "全部已設定的關節角度均在範圍內，才計入有效練習；任何一個超出範圍即為未達標。",
+      "最多 12 個關節角度。變更只影響新紀錄，既有紀錄保留原有範圍。",
+      "錄製即時鏡頭，不含聲音或骨架。每段最多 5 分鐘；離開前請下載。",
+    ];
+    for (const key of keys) {
+      expect(table[key], key).toBeTruthy();
+      expect(table[key].split(/\s+/).length, key).toBeLessThanOrEqual(20);
+    }
+  });
+
   it("所有靈敏度選項都有英文對照", () => {
     const table = dictionary();
     for (const label of Object.values(SENSITIVITY_LABELS)) {
