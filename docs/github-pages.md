@@ -2,9 +2,9 @@
 
 本專案可部署為靜態網站。使用 GitHub Free 的公開儲存庫時，GitHub Pages 託管不需要月費；自訂網域的註冊與續約費另計。[1] 射箭紀錄儲存在使用者瀏覽器的 IndexedDB，不需要部署應用程式伺服器或遠端資料庫。
 
-正式網站：[Artemis: RealHit](https://aicmlab-kslo.github.io/artemis-realhit/)。公開原始碼：[aicmlab-kslo/artemis-realhit](https://github.com/aicmlab-kslo/artemis-realhit)。2026 年 12 月 9 日的最新來源為 `2ccb87b23bef76e1f482ace6c25005e74554de72`；[Actions 執行 48298247258](https://github.com/aicmlab-kslo/artemis-realhit/actions/runs/48298247258)建置及部署成功。新增「關於」分頁，說明產品、開發者與學會，分四段滿版並逐段對齊，頁首及手機底部導覽均有入口。頁首品牌圖示用加內距的淺色圓形底盤；介面提供繁體中文、簡體中文及英文。設定頁的 16 種關節角度位置圖預設展開；即時鏡頭、精簡說明及本機錄影功能保留。
+正式網站：[Artemis: RealHit](https://aicmlab-kslo.github.io/artemis-realhit/)。公開原始碼：[aicmlab-kslo/artemis-realhit](https://github.com/aicmlab-kslo/artemis-realhit)。2026 年 12 月 9 日的最新來源為 `f894e681a9e611999343e6ff07d748a11b6bc7b8`（公開 `ac4e80bf7bf704251958baf355c91d5f0c75ca78`）；[Actions 執行 48300854428](https://github.com/aicmlab-kslo/artemis-realhit/actions/runs/48300854428)建置及部署成功。新增「關於」分頁，說明產品、開發者與學會，分四段滿版並逐段對齊，頁首及手機底部導覽均有入口。頁首品牌圖示用加內距的淺色圓形底盤；介面提供繁體中文、簡體中文及英文。設定頁的 16 種關節角度位置圖預設展開；即時鏡頭、精簡說明及本機錄影功能保留。
 
-最新 CI 的 TypeScript、159 個測試及靜態建置通過。公開 `index-DEXQbKa0.js` 與 `index-BT_U79gP.css` 的 SHA256 與本機建置一致，首頁與資產均為 HTTP 200；`logo-icon.png` 及 `about/` 四張相片亦與本機檔案一致。HTTP 301 轉向 HTTPS；`/about`、設定及歷史的 404 回退包含同一最新 bootstrap，路由 manifest 回傳 HTTP 200。
+最新 CI 的 TypeScript、159 個測試及靜態建置通過。公開 `index-D3Qg40OV.js` 與 `index-DoN3F6U0.css` 的 SHA256 與本機建置一致，首頁與資產均為 HTTP 200；`logo-icon.png` 及 `about/` 四張相片亦與本機檔案一致。`about/range-setup.jpg`（射手滿弓、平板架於腳架的靶場實拍）已取代「開始前」旁的班房討論照，舊相片回傳 404；此圖在平板及以上尺寸顯示，不再只限桌面。HTTP 301 轉向 HTTPS；`/about`、設定及歷史的 404 回退包含同一最新 bootstrap，路由 manifest 回傳 HTTP 200。
 
 簡體介面沿用繁體原文，於顯示時轉換，不另寫一份字典：`shared/simplified.ts` 的 55 條詞彙與 169 個逐字對照由 OpenCC t2s 按本專案實際字串產生，因此「設定／鏡頭／紀錄」在簡體下為「设置／摄像头／记录」。`<html lang>` 與分頁標題由 `htmlLang()`、`appTitle()` 集中處理，選擇存於 `localStorage` 的 `archery.lang`。轉換只在 `zh-Hans` 生效，繁體、英文、數字、`{變數}` 及既有 IndexedDB 資料不受影響。
 
@@ -242,5 +242,3 @@ DNS 檢查與憑證建立是不同階段。先按官方等待指引觀察，再�
 [14]: https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-custom-404-page-for-your-github-pages-site "GitHub 官方：自訂 404 頁面"
 [15]: https://docs.github.com/en/apps/using-github-apps/authorizing-github-apps "GitHub 官方：使用者角色與 GitHub App 授權的交集"
 [16]: https://docs.github.com/en/apps/using-github-apps/reviewing-and-modifying-installed-github-apps "GitHub 官方：檢查 App 權限及調整 repository access"
-正式網站：[Artemis: RealHit](https://aicmlab-kslo.github.io/artemis-realhit/)。公開原始碼：[aicmlab-kslo/artemis-realhit](https://github.com/aicmlab-kslo/artemis-realhit)。2026 年 12 月 9 日的最新來源為 `ec548b0ab9db4d19423dc19b6c58280d632a792f`（公開 `bb6a08b762c322e1fe76318b14a0b99ed9d9efc9`）；[Actions 執行 48299665591](https://github.com/aicmlab-kslo/artemis-realhit/actions/runs/48299665591)建置及部署成功。新增「關於」分頁，說明產品、開發者與學會，分四段滿版並逐段對齊，頁首及手機底部導覽均有入口。頁首品牌圖示用加內距的淺色圓形底盤；介面提供繁體中文、簡體中文及英文。設定頁的 16 種關節角度位置圖預設展開；即時鏡頭、精簡說明及本機錄影功能保留。
-最新 CI 的 TypeScript、159 個測試及靜態建置通過。公開 `index-DfuxXmSo.js` 與 `index-BT_U79gP.css` 的 SHA256 與本機建置一致，首頁與資產均為 HTTP 200；`logo-icon.png` 及 `about/` 四張相片亦與本機檔案一致。`about/range-setup.jpg`（射手滿弓、平板架於腳架的靶場實拍）已取代「開始前」旁的班房討論照，舊相片回傳 404。HTTP 301 轉向 HTTPS；`/about`、設定及歷史的 404 回退包含同一最新 bootstrap，路由 manifest 回傳 HTTP 200。
