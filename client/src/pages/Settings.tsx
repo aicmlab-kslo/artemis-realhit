@@ -61,7 +61,7 @@ function SettingsContent() {
   const [rows, setRows] = useState<Row[]>([]);
   const loaded = useRef(false);
   const [referenceAngleId, setReferenceAngleId] = useState<AngleId>("left_shoulder_line");
-  const [referenceOpen, setReferenceOpen] = useState(false);
+  const [referenceOpen, setReferenceOpen] = useState(true);
   const referenceRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -184,18 +184,18 @@ function SettingsContent() {
 
   return (
     <div className="space-y-4">
+      <div ref={referenceRef} className="scroll-mt-20">
+        <JointAngleReference
+          angleId={referenceAngleId}
+          open={referenceOpen}
+          onOpenChange={setReferenceOpen}
+          onAngleChange={setReferenceAngleId}
+        />
+      </div>
       <Disclosure title={tr("關節角度與可接受範圍")}>
         <p className="text-sm leading-relaxed text-muted-foreground">
           {tr("全部已設定的關節角度均在範圍內，才計入有效練習；任何一個超出範圍即為未達標。")}
         </p>
-        <div ref={referenceRef} className="scroll-mt-20">
-          <JointAngleReference
-            angleId={referenceAngleId}
-            open={referenceOpen}
-            onOpenChange={setReferenceOpen}
-            onAngleChange={setReferenceAngleId}
-          />
-        </div>
         <div className="space-y-4">
           <div className="hidden gap-3 px-1 text-xs text-muted-foreground sm:grid sm:grid-cols-[minmax(0,1fr)_100px_100px_40px]">
             <span>{tr("關節角度")}</span>

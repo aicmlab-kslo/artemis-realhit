@@ -1,7 +1,9 @@
-import { createElement } from "react";
+import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { JointAngleReference, JointReferencePicture } from "../client/src/components/archery/JointAngleReference";
+import { Disclosure } from "../client/src/components/archery/Disclosure";
+import SettingsPage from "../client/src/pages/Settings";
 import { ANGLE_DEFS } from "./angles";
 import { setLang } from "./i18n";
 import {
@@ -9,6 +11,25 @@ import {
   JOINT_REFERENCE_POINTS,
   jointReferenceGeometry,
 } from "./jointReference";
+
+vi.mock("@/components/archery/AuthGate", () => ({
+  AuthGate: ({ children }: { children: ReactNode }) => children,
+}));
+vi.mock("@/components/archery/AppShell", () => ({
+  AppShell: ({ children }: { children: ReactNode }) => children,
+}));
+vi.mock("@/components/archery/ProfileManager", () => ({
+  ProfileManager: () => createElement(Disclosure, { title: "Local users", children: "user controls" }),
+}));
+vi.mock("@/lib/localClient", () => ({
+  trpc: {
+    useUtils: () => ({}),
+    joints: {
+      list: { useQuery: () => ({ data: [], isLoading: false, error: null }) },
+      save: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
+    },
+  },
+}));
 
 const props = {
   angleId: "left_shoulder_line" as const,
@@ -64,11 +85,29 @@ describe("joint location reference", () => {
     }
   });
 
-  it("keeps the guide collapsed until requested", () => {
+  it("allows the guide to be collapsed", () => {
     const markup = renderToStaticMarkup(createElement(JointAngleReference, { ...props, open: false }));
     expect(markup).toContain('aria-expanded="false"');
     expect(markup).not.toContain('role="img"');
     expect(markup).not.toContain("data-angle-choice=");
+  });
+
+  it("shows the picture on opening Settings while other foldouts stay closed", () => {
+    const markup = renderToStaticMarkup(createElement(SettingsPage));
+    expect(markup).toContain('role="img"');
+    expect(markup.match(/data-angle-choice=/g)).toHaveLength(16);
+    expect(markup.match(/aria-expanded="true"/g)).toHaveLength(1);
+    expect(markup.match(/aria-expanded="false"/g)).toHaveLength(2);
+    expect(markup.indexOf('data-angle-highlight=')).toBeLessThan(markup.indexOf("關節角度與可接受範圍"));
+    expect(markup).not.toContain("user controls");
+  });
+
+  it("shows the default-open Settings guide in English", () => {
+    setLang("en");
+    const markup = renderToStaticMarkup(createElement(SettingsPage));
+    expect(markup).toContain("Joint location guide (16 angles)");
+    expect(markup).toContain('role="img"');
+    expect(markup.match(/aria-expanded="true"/g)).toHaveLength(1);
   });
 
   it("provides 16 keyboard and touch buttons and one selected preview", () => {
