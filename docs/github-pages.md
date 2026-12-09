@@ -2,9 +2,9 @@
 
 本專案可部署為靜態網站。使用 GitHub Free 的公開儲存庫時，GitHub Pages 託管不需要月費；自訂網域的註冊與續約費另計。[1] 射箭紀錄儲存在使用者瀏覽器的 IndexedDB，不需要部署應用程式伺服器或遠端資料庫。
 
-正式網站：[Artemis: RealHit](https://aicmlab-kslo.github.io/artemis-realhit/)。公開原始碼：[aicmlab-kslo/artemis-realhit](https://github.com/aicmlab-kslo/artemis-realhit)。2026 年 12 月 9 日的最新來源為 `f894e681a9e611999343e6ff07d748a11b6bc7b8`（公開 `ac4e80bf7bf704251958baf355c91d5f0c75ca78`）；[Actions 執行 48300854428](https://github.com/aicmlab-kslo/artemis-realhit/actions/runs/48300854428)建置及部署成功。新增「關於」分頁，說明產品、開發者與學會，分四段滿版並逐段對齊，頁首及手機底部導覽均有入口。頁首品牌圖示用加內距的淺色圓形底盤；介面提供繁體中文、簡體中文及英文。設定頁的 16 種關節角度位置圖預設展開；即時鏡頭、精簡說明及本機錄影功能保留。
+正式網站：[Artemis: RealHit](https://aicmlab-kslo.github.io/artemis-realhit/)。公開原始碼：[aicmlab-kslo/artemis-realhit](https://github.com/aicmlab-kslo/artemis-realhit)。2026 年 12 月 9 日的最新來源為 `9820a6c8250756a8e361eb1d374a60d48bec58c0`（公開 `ae4f40e5edae6be801a7855e0d5165d871e177c8`）；[Actions 執行 48328762360](https://github.com/aicmlab-kslo/artemis-realhit/actions/runs/48328762360)建置及部署成功。新增「關於」分頁，說明產品、開發者與學會，分四段滿版並逐段對齊，頁首及手機底部導覽均有入口。頁首品牌圖示用加內距的淺色圓形底盤；介面提供繁體中文、簡體中文及英文。設定頁的 16 種關節角度位置圖預設展開；即時鏡頭、精簡說明及本機錄影功能保留。
 
-最新 CI 的 TypeScript、159 個測試及靜態建置通過。公開 `index-D3Qg40OV.js` 與 `index-DoN3F6U0.css` 的 SHA256 與本機建置一致，首頁與資產均為 HTTP 200；`logo-icon.png` 及 `about/` 四張相片亦與本機檔案一致。`about/range-setup.jpg`（射手滿弓、平板架於腳架的靶場實拍）已取代「開始前」旁的班房討論照，舊相片回傳 404；此圖在平板及以上尺寸顯示，不再只限桌面。HTTP 301 轉向 HTTPS；`/about`、設定及歷史的 404 回退包含同一最新 bootstrap，路由 manifest 回傳 HTTP 200。
+最新 CI 的 TypeScript、163 個測試及靜態建置通過。公開 `index-DUD6HY5a.js` 與 `index-DoN3F6U0.css` 的 SHA256 與本機建置一致，首頁與資產均為 HTTP 200；`logo-icon.png` 及 `about/` 四張相片亦與本機檔案一致。`about/range-setup.jpg`（射手滿弓、平板架於腳架的靶場實拍）已取代「開始前」旁的班房討論照，舊相片回傳 404；此圖在平板及以上尺寸顯示，不再只限桌面。延遲回顧的緩衝改為 720 像素闊 JPEG（18fps，最多 240 格），鏡頭改以 1080p 擷取，錄影位元率按解像度調整（1080p 8 Mbps、720p 5 Mbps），每段上限 192MiB。HTTP 301 轉向 HTTPS；`/about`、設定及歷史的 404 回退包含同一最新 bootstrap，路由 manifest 回傳 HTTP 200。
 
 簡體介面沿用繁體原文，於顯示時轉換，不另寫一份字典：`shared/simplified.ts` 的 55 條詞彙與 169 個逐字對照由 OpenCC t2s 按本專案實際字串產生，因此「設定／鏡頭／紀錄」在簡體下為「设置／摄像头／记录」。`<html lang>` 與分頁標題由 `htmlLang()`、`appTitle()` 集中處理，選擇存於 `localStorage` 的 `archery.lang`。轉換只在 `zh-Hans` 生效，繁體、英文、數字、`{變數}` 及既有 IndexedDB 資料不受影響。
 
