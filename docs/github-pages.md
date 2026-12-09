@@ -2,11 +2,13 @@
 
 本專案可部署為靜態網站。使用 GitHub Free 的公開儲存庫時，GitHub Pages 託管不需要月費；自訂網域的註冊與續約費另計。[1] 射箭紀錄儲存在使用者瀏覽器的 IndexedDB，不需要部署應用程式伺服器或遠端資料庫。
 
-正式網站：[Artemis: RealHit](https://aicmlab-kslo.github.io/artemis-realhit/)。公開原始碼：[aicmlab-kslo/artemis-realhit](https://github.com/aicmlab-kslo/artemis-realhit)。2026 年 12 月 9 日的最新來源為 `6d94dc7ec3d2c222b05f4b331e19533c834778ad`；[Actions 執行 48232551173](https://github.com/aicmlab-kslo/artemis-realhit/actions/runs/48232551173)建置及部署成功。頁首品牌圖示改用加內距的淺色圓形底盤，與深色頁面保持距離；介面提供繁體中文、簡體中文及英文，頁首即時切換。設定頁的 16 種關節角度位置圖預設展開，直接顯示於範圍設定選單之外；其餘選單仍收起。即時鏡頭、精簡說明及本機錄影功能保留。
+正式網站：[Artemis: RealHit](https://aicmlab-kslo.github.io/artemis-realhit/)。公開原始碼：[aicmlab-kslo/artemis-realhit](https://github.com/aicmlab-kslo/artemis-realhit)。2026 年 12 月 9 日的最新來源為 `2ccb87b23bef76e1f482ace6c25005e74554de72`；[Actions 執行 48298247258](https://github.com/aicmlab-kslo/artemis-realhit/actions/runs/48298247258)建置及部署成功。新增「關於」分頁，說明產品、開發者與學會，分四段滿版並逐段對齊，頁首及手機底部導覽均有入口。頁首品牌圖示用加內距的淺色圓形底盤；介面提供繁體中文、簡體中文及英文。設定頁的 16 種關節角度位置圖預設展開；即時鏡頭、精簡說明及本機錄影功能保留。
 
-最新 CI 的 TypeScript、155 個測試及靜態建置通過。公開 `index-fm_Cz5uX.js` 與 `index-u6RcoqUq.css` 的 SHA256 與本機建置一致，首頁與資產均為 HTTP 200；`logo-icon.png` 回傳 HTTP 200，首頁 favicon 與 apple-touch-icon 均指向 `/artemis-realhit/logo-icon.png`。HTTP 301 轉向 HTTPS；設定及歷史頁的 404 回退包含同一最新 bootstrap，路由 manifest 回傳 HTTP 200。
+最新 CI 的 TypeScript、159 個測試及靜態建置通過。公開 `index-DEXQbKa0.js` 與 `index-BT_U79gP.css` 的 SHA256 與本機建置一致，首頁與資產均為 HTTP 200；`logo-icon.png` 及 `about/` 四張相片亦與本機檔案一致。HTTP 301 轉向 HTTPS；`/about`、設定及歷史的 404 回退包含同一最新 bootstrap，路由 manifest 回傳 HTTP 200。
 
 簡體介面沿用繁體原文，於顯示時轉換，不另寫一份字典：`shared/simplified.ts` 的 55 條詞彙與 169 個逐字對照由 OpenCC t2s 按本專案實際字串產生，因此「設定／鏡頭／紀錄」在簡體下為「设置／摄像头／记录」。`<html lang>` 與分頁標題由 `htmlLang()`、`appTitle()` 集中處理，選擇存於 `localStorage` 的 `archery.lang`。轉換只在 `zh-Hans` 生效，繁體、英文、數字、`{變數}` 及既有 IndexedDB 資料不受影響。
+
+「關於」頁的相片由學會提供：Hero 用校內展示，產品段用課堂示範，開發者段用個人照，學會段用班房團體照；全部轉為 JPEG 並限制長邊，總加載量低於 700KB。分節導覽以 `IntersectionObserver` 標示目前段落，`html.about-snap` 只在該頁加入，離開時移除；`prefers-reduced-motion` 下取消對齊與平滑滾動。
 
 首次上線來源為 `e8d759d91b90ceed6b6e17da376141ec9ce90595`，由 [Actions 48195213420 的第 2 次嘗試](https://github.com/aicmlab-kslo/artemis-realhit/actions/runs/48195213420)完成。錄影首次來源為 `b461cdfe27a730b992766442f7b981f70f572908`，由 [Actions 48202187595](https://github.com/aicmlab-kslo/artemis-realhit/actions/runs/48202187595)完成。
 
