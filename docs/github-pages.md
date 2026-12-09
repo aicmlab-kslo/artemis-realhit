@@ -2,9 +2,9 @@
 
 本專案可部署為靜態網站。使用 GitHub Free 的公開儲存庫時，GitHub Pages 託管不需要月費；自訂網域的註冊與續約費另計。[1] 射箭紀錄儲存在使用者瀏覽器的 IndexedDB，不需要部署應用程式伺服器或遠端資料庫。
 
-正式網站：[Artemis: RealHit](https://aicmlab-kslo.github.io/artemis-realhit/)。公開原始碼：[aicmlab-kslo/artemis-realhit](https://github.com/aicmlab-kslo/artemis-realhit)。2026 年 12 月 9 日的最新來源為 `ff4bfb50f7409f669f24a84d77745a62c162bbc3`；[Actions 執行 48218564189](https://github.com/aicmlab-kslo/artemis-realhit/actions/runs/48218564189)建置及部署成功。設定頁新增 16 種關節角度位置圖，支援中英文、點按及鍵盤預覽，圖示預設收起。即時鏡頭、精簡說明及本機錄影功能保留。
+正式網站：[Artemis: RealHit](https://aicmlab-kslo.github.io/artemis-realhit/)。公開原始碼：[aicmlab-kslo/artemis-realhit](https://github.com/aicmlab-kslo/artemis-realhit)。2026 年 12 月 9 日的最新來源為 `398fd94b71c3ffce6d3e7a9f05f7b3474ac6f6f2`；[Actions 執行 48220468011](https://github.com/aicmlab-kslo/artemis-realhit/actions/runs/48220468011)建置及部署成功。設定頁的 16 種關節角度位置圖預設展開，直接顯示於範圍設定選單之外；其餘選單仍收起。支援中英文、點按及鍵盤預覽，即時鏡頭、精簡說明及本機錄影功能保留。
 
-最新 CI 的 TypeScript、145 個測試及靜態建置通過。公開 `index-Dnqa-mPM.js` 與 `index-C9D9eNfS.css` 的 SHA256 與本機建置一致，首頁與資產均為 HTTP 200。HTTP 301 轉向 HTTPS；設定及歷史頁的 404 回退包含同一最新 bootstrap，路由 manifest 回傳 HTTP 200。
+最新 CI 的 TypeScript、147 個測試及靜態建置通過。公開 `index-CQenX2ZI.js` 與 `index-C9D9eNfS.css` 的 SHA256 與本機建置一致，首頁與資產均為 HTTP 200。HTTP 301 轉向 HTTPS；設定及歷史頁的 404 回退包含同一最新 bootstrap，路由 manifest 回傳 HTTP 200。
 
 首次上線來源為 `e8d759d91b90ceed6b6e17da376141ec9ce90595`，由 [Actions 48195213420 的第 2 次嘗試](https://github.com/aicmlab-kslo/artemis-realhit/actions/runs/48195213420)完成。錄影首次來源為 `b461cdfe27a730b992766442f7b981f70f572908`，由 [Actions 48202187595](https://github.com/aicmlab-kslo/artemis-realhit/actions/runs/48202187595)完成。
 
@@ -165,7 +165,7 @@ GitHub Pages 會在請求不存在的頁面時顯示自訂 `404.html`。[14] 本
 以下清單用於正式發布及每次更換網域。已勾選的項目為已核對內容，其餘仍待實機或資料遷移核對；自訂 DNS、TXT 驗證、根網域與 www 互轉本次不適用。
 
 - [x] 使用者已確認改用 `aicmlab-kslo`，公開儲存庫 `aicmlab-kslo/artemis-realhit` 已建立，目標為該帳號的 github.io 網址。
-- [x] 最新 CI 的 TypeScript、145 個測試和 `/artemis-realhit/` 靜態建置通過；index.html 的資源路徑正確，404.html 與首頁一致，未載入開發日誌 script。
+- [x] 最新 CI 的 TypeScript、147 個測試和 `/artemis-realhit/` 靜態建置通過；index.html 的資源路徑正確，404.html 與首頁一致，未載入開發日誌 script。
 - [x] 原始碼已成功上傳，Pages 已啟用；新 repository 的 Git 寫入已實際成功，不只核對 metadata。
 - 自訂網域、DNS 管理權限與網域續約：本次不適用。
 - [ ] 已從舊來源匯出 JSON 備份，確認檔案可讀，並保留至新來源還原完成。

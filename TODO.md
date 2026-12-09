@@ -201,4 +201,4 @@ TypeScript 檢查、40 個受影響測試及 `/artemis-realhit/` 靜態建置通
 
 GitHub 來源 `ff4bfb50f7409f669f24a84d77745a62c162bbc3` 由 Actions `48218564189` 成功建置及部署，CI 全部 145 個測試通過。正式 HTTPS 首頁、JavaScript 及 CSS 回傳 200，公開 `index-Dnqa-mPM.js`、`index-C9D9eNfS.css` 與本機建置 SHA256 一致。設定及歷史的 404 回退含最新 bootstrap，HTTP 301 轉向 HTTPS。原創 SVG 圖已作一次靜態視覺核對；不是瀏覽器／實機操作測試。Manus canonical origin 及 auto_publish=false 保持不變。
 
-**最新調整：進行中。** 使用者要求關節位置圖預設展開；圖示移至範圍設定選單之外，讓開啟設定頁即可看見。其餘選單維持收起，使用者仍可自行收合圖示。
+**最新調整：2026 年 12 月 9 日公開更新完成。** 使用者要求關節位置圖預設展開；圖示移至範圍設定選單之外，讓開啟設定頁即可看見。其餘選單維持收起，使用者仍可自行收合圖示。本機 TypeScript、35 個受影響測試及靜態建置通過；新增中英文設定頁預設狀態的 SSR 回歸測試。GitHub 來源 `398fd94b71c3ffce6d3e7a9f05f7b3474ac6f6f2` 由 Actions `48220468011` 成功建置及部署，CI 全部 147 個測試通過。公開 `index-CQenX2ZI.js`、`index-C9D9eNfS.css` 的 SHA256 與本機建置一致，HTTPS 首頁及資產回傳 200，設定／歷史的 404 回退使用最新 bootstrap。
