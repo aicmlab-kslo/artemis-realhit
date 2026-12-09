@@ -15,8 +15,8 @@
   --color-success: oklch(0.77 0.15 158);
   --color-fail: oklch(0.68 0.17 28);
 
-  --font-sans: "Noto Sans HK", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Barlow Condensed", "Noto Sans HK", ui-sans-serif, sans-serif;
+  --font-sans: "Noto Sans HK", "Noto Sans SC", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Barlow Condensed", "Noto Sans HK", "Noto Sans SC", ui-sans-serif, sans-serif;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);

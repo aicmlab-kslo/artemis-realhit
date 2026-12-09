@@ -7,6 +7,7 @@ import NotFound from "@/pages/NotFound";
 import SettingsPage from "@/pages/Settings";
 import Today from "@/pages/Today";
 import { tr, useI18n } from "@/lib/i18n";
+import { appTitle, htmlLang } from "@shared/i18n";
 import { Button } from "@/components/ui/button";
 import { CameraRecordingProvider, useCameraRecordingStore } from "@/contexts/CameraRecordingContext";
 import { Download, Loader2, Trash2 } from "lucide-react";
@@ -58,8 +59,8 @@ function Router() {
   const { lang } = useI18n();
 
   useEffect(() => {
-    document.documentElement.lang = lang === "en" ? "en" : "zh-Hant";
-    document.title = lang === "en" ? "Artemis: RealHit · Effective practice log" : "Artemis: RealHit · 有效練習記錄";
+    document.documentElement.lang = htmlLang(lang);
+    document.title = appTitle(lang);
   }, [lang]);
 
   // 全部路由都無條件註冊；登入與否由頁面入面嘅 <AuthGate> 處理，

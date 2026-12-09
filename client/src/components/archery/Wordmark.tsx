@@ -1,8 +1,11 @@
 import { tr } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
-/** 品牌圖標：由使用者提供的 logo 圖檔（存放於專案的公開檔案空間）。 */
-const LOGO_SRC = "https://files.manuscdn.com/user_upload_by_module/session_file/310519664047839618/udHKdhXSKTpIHInJ.png";
+/**
+ * 品牌圖標：使用者提供的 logo，已加上淺色底盤及內距（logo-icon.png）。
+ * 圖案原本貼住圖檔邊界，直接放上深色頁面會與背景黏在一起。
+ */
+const LOGO_SRC = `${import.meta.env.BASE_URL ?? "/"}logo-icon.png`;
 
 export function LogoMark({ className }: { className?: string }) {
   return (
@@ -10,7 +13,10 @@ export function LogoMark({ className }: { className?: string }) {
       src={LOGO_SRC}
       alt=""
       aria-hidden="true"
-      className={cn("h-9 w-9 shrink-0 rounded-full object-contain", className)}
+      className={cn(
+        "h-10 w-10 shrink-0 rounded-full object-contain ring-1 ring-foreground/15",
+        className,
+      )}
     />
   );
 }

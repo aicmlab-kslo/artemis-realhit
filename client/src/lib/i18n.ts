@@ -1,4 +1,4 @@
-import { getLang, setLang, subscribeLang, tr, type Lang } from "@shared/i18n";
+import { getLang, isLang, setLang, subscribeLang, tr, type Lang } from "@shared/i18n";
 import { useCallback, useSyncExternalStore } from "react";
 
 const LANG_KEY = "archery.lang";
@@ -7,7 +7,7 @@ const LANG_KEY = "archery.lang";
 export function readStoredLang(): Lang {
   try {
     const stored = localStorage.getItem(LANG_KEY);
-    return stored === "en" ? "en" : "zh";
+    return isLang(stored) ? stored : "zh";
   } catch {
     return "zh";
   }

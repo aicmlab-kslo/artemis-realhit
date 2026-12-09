@@ -1,19 +1,21 @@
 /**
- * 介面語言：繁體中文（書面語）／English。
+ * 介面語言：繁體中文（書面語）／簡體中文／English。
  *
- * `tr("繁體中文原文")` 以中文原文作為 key，英文使用對照表。
- * 缺少翻譯時回傳中文原文，避免出現空白或代號。
+ * `tr("繁體中文原文")` 以中文原文作為 key：英文查對照表，
+ * 簡體中文按繁體原文轉換。缺少英文翻譯時回落中文原文，避免出現空白或代號。
  */
 
-export type Lang = "zh" | "en";
+import { toSimplified } from "./simplified";
 
-export const LANGS: Lang[] = ["zh", "en"];
+export type Lang = "zh" | "zh-Hans" | "en";
+
+export const LANGS: Lang[] = ["zh", "zh-Hans", "en"];
 
 /** 語言選單名稱以各自語言顯示，不翻譯。 */
 export const LANG_LABELS: Record<Lang, string> = {
   zh: "繁體中文",
+  "zh-Hans": "简体中文",
   en: "English",
-
 };
 
 /** 英文對照表（key ＝繁體中文原文）。由 scripts 產生，見 dictionary 測試。 */
@@ -419,7 +421,7 @@ export function getLang(): Lang {
 }
 
 export function isLang(value: unknown): value is Lang {
-  return value === "zh" || value === "en";
+  return value === "zh" || value === "zh-Hans" || value === "en";
 }
 
 export function setLang(lang: Lang): void {
@@ -440,11 +442,24 @@ export function subscribeLang(listener: () => void): () => void {
  * `{name}` 形式的佔位符以 vars 代入。
  */
 export function tr(text: string, vars?: Record<string, string | number>): string {
-  const template = current === "en" ? EN[text] ?? text : text;
+  const template =
+    current === "en" ? EN[text] ?? text : current === "zh-Hans" ? toSimplified(text) : text;
   if (!vars) return template;
   return template.replace(/\{(\w+)\}/g, (match, key: string) =>
     Object.prototype.hasOwnProperty.call(vars, key) ? String(vars[key]) : match,
   );
+}
+
+/** 瀏覽器文件語言代碼（供 <html lang> 與螢幕閱讀器）。 */
+export function htmlLang(lang: Lang = current): string {
+  return lang === "en" ? "en" : lang === "zh-Hans" ? "zh-Hans" : "zh-Hant";
+}
+
+/** 分頁標題：跟隨目前介面語言。 */
+export function appTitle(lang: Lang = current): string {
+  if (lang === "en") return "Artemis: RealHit · Effective practice log";
+  const text = "Artemis: RealHit · 有效練習記錄";
+  return lang === "zh-Hans" ? toSimplified(text) : text;
 }
 
 /** 對照表內容（測試用：確認每個 tr() 都有英文）。 */

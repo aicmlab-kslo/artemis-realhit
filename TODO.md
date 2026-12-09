@@ -202,3 +202,20 @@ TypeScript 檢查、40 個受影響測試及 `/artemis-realhit/` 靜態建置通
 GitHub 來源 `ff4bfb50f7409f669f24a84d77745a62c162bbc3` 由 Actions `48218564189` 成功建置及部署，CI 全部 145 個測試通過。正式 HTTPS 首頁、JavaScript 及 CSS 回傳 200，公開 `index-Dnqa-mPM.js`、`index-C9D9eNfS.css` 與本機建置 SHA256 一致。設定及歷史的 404 回退含最新 bootstrap，HTTP 301 轉向 HTTPS。原創 SVG 圖已作一次靜態視覺核對；不是瀏覽器／實機操作測試。Manus canonical origin 及 auto_publish=false 保持不變。
 
 **最新調整：2026 年 12 月 9 日公開更新完成。** 使用者要求關節位置圖預設展開；圖示移至範圍設定選單之外，讓開啟設定頁即可看見。其餘選單維持收起，使用者仍可自行收合圖示。本機 TypeScript、35 個受影響測試及靜態建置通過；新增中英文設定頁預設狀態的 SSR 回歸測試。GitHub 來源 `398fd94b71c3ffce6d3e7a9f05f7b3474ac6f6f2` 由 Actions `48220468011` 成功建置及部署，CI 全部 147 個測試通過。公開 `index-CQenX2ZI.js`、`index-C9D9eNfS.css` 的 SHA256 與本機建置一致，HTTPS 首頁及資產回傳 200，設定／歷史的 404 回退使用最新 bootstrap。
+
+## 23. Logo 邊界留白
+- Logo 圖案原本貼住圖檔四邊，黑色部分在深色頁面上與背景黏在一起，看起來沒有邊界。
+- 品牌圖示需有清楚邊界與內距，於頁首、登入頁及瀏覽器分頁都保持可辨認。
+- 只調整圖示呈現，不改品牌標誌的圖形、顏色或名稱。
+
+**狀態：實作及本機檢查完成，待確認公開更新。** 由原始 PNG 產生 `client/public/logo-icon.png`（512×512）：淺色圓形底盤、四邊 16% 內距，圖案不再貼邊。`Wordmark` 改用本地檔案並加 1px 淺色描邊，頁首由 36px 增至 40px；`index.html` 的 favicon 與 apple-touch-icon 同步改用該檔，並以 `%BASE_URL%` 保持 GitHub Pages 子路徑正確。建置輸出確認 `dist/public/logo-icon.png` 存在，首頁連結為 `/artemis-realhit/logo-icon.png`。未進行瀏覽器或實機視覺核對。
+
+## 24. 簡體中文介面
+- 介面語言新增簡體中文，與繁體中文及英文並列，切換後即時套用並記住選擇。
+- 全部介面文字（導覽、設定、關節圖、提示、備份與刪除警告）均為簡體；英文、數字及 `{變數}` 保持不變。
+- 簡體用語按中國大陸習慣（例如「設定」→「设置」、「鏡頭」→「摄像头」、「紀錄」→「记录」），非只換字形。
+- 既有繁體及英文介面、資料庫、角度計算及已儲存紀錄不受影響。
+
+**狀態：實作及本機檢查完成，待確認公開更新。** 新增 `shared/simplified.ts`：55 條詞彙對照加 169 個逐字對照，由 OpenCC t2s 按本專案實際介面文字產生，只打包用到的字。`tr()` 在 `zh-Hans` 時轉換繁體原文；`htmlLang()`、`appTitle()` 集中處理 `<html lang>` 與分頁標題；`LangSwitch` 改為繁／简／EN，圖示在小螢幕隱藏以保持寬度；`readStoredLang()` 接受 `zh-Hans`。字體加入 Noto Sans SC 作簡體後備。
+
+新增 8 個測試：語言清單與標籤、詞彙及插值轉換、英文與數字不變、英文對照表全部 key 無殘留繁體字、16 個關節名稱、重複轉換穩定、關節圖以簡體渲染、簡體分頁標題。`pnpm check`、全部 155 個測試及 `/artemis-realhit/` 靜態建置通過。未進行瀏覽器或實機測試。

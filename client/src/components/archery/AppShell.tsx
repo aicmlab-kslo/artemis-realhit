@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { useStoreSnapshot } from "@/lib/localClient";
 import { cn } from "@/lib/utils";
 import { tr, useI18n } from "@/lib/i18n";
+import { appTitle, htmlLang } from "@shared/i18n";
 import { useEffect } from "react";
 import { Camera, History, Settings2, Users } from "lucide-react";
 import type { ReactNode } from "react";
@@ -22,8 +23,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const activeName = profiles.find(profile => profile.id === activeId)?.name ?? "";
 
   useEffect(() => {
-    document.documentElement.lang = lang === "en" ? "en" : "zh-Hant";
-    document.title = lang === "en" ? "Artemis: RealHit · Effective practice log" : "Artemis: RealHit · 有效練習記錄";
+    document.documentElement.lang = htmlLang(lang);
+    document.title = appTitle(lang);
   }, [lang]);
 
   const isActive = (href: string) =>
