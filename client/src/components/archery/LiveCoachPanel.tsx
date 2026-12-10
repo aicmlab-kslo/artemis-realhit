@@ -351,6 +351,8 @@ export function LiveCoachPanel({
 
   const running = status === "running";
   const loading = status === "loading";
+  /** 串流一接上就校正方向，不必等 MediaPipe 載入完成。 */
+  const cameraActive = running || loading;
   const angles: MeasuredAngles = frame?.angles ?? {};
   const confidence = frame?.confidence ?? 0;
   const autoOn = auto.enabled && auto.ready;
@@ -389,10 +391,6 @@ export function LiveCoachPanel({
 
   // 量度鏡頭框：旋轉 90° 時要用交換後的長闊，畫面才不會被裁掉。
   useEffect(() => {
-    if (!running) {
-      setStageSize({ width: 0, height: 0 });
-      return;
-    }
     const stage = stageRef.current;
     if (!stage) return;
     const measure = () =>
@@ -411,23 +409,23 @@ export function LiveCoachPanel({
     const observer = new ResizeObserver(measure);
     observer.observe(stage);
     return () => observer.disconnect();
-  }, [running]);
+  }, []);
 
   // 串流方向與視窗方向不一致就轉 90°；用戶手動轉過就以手動為準。
   const updateRotation = useCallback(() => {
     if (manualRotation) return;
     const video = liveRef.current;
-    if (!running || !video?.videoWidth || !shouldAutoRotate()) {
+    if (!cameraActive || !video?.videoWidth || !shouldAutoRotate()) {
       setRotation(0);
       return;
     }
     setRotation(
       cameraRotation(video.videoWidth, video.videoHeight, window.innerWidth, window.innerHeight),
     );
-  }, [manualRotation, running]);
+  }, [manualRotation, cameraActive]);
 
   useEffect(() => {
-    if (!running) {
+    if (!cameraActive) {
       setManualRotation(false);
       setRotation(0);
       return;
@@ -441,12 +439,20 @@ export function LiveCoachPanel({
       window.removeEventListener("resize", updateRotation);
       window.removeEventListener("orientationchange", updateRotation);
     };
-  }, [running, updateRotation]);
+  }, [cameraActive, updateRotation]);
 
   const cycleRotation = () => {
     setManualRotation(true);
     setRotation(current => ((current + 90) % 360) as CameraRotation);
   };
+
+  // 轉正後先用「完整」畫面：橫向串流轉直後若用「填滿」，左右會被裁走並放大。
+  const rotatedRef = useRef(false);
+  useEffect(() => {
+    const rotated = rotation !== 0;
+    if (rotated && !rotatedRef.current) setFillMode(false);
+    rotatedRef.current = rotated;
+  }, [rotation]);
 
   useEffect(() => {
     onRunningChange?.(running);
