@@ -47,9 +47,20 @@ export function rotatedBox(
 /** 只在觸控裝置自動校正；桌面視窗變窄不應把網路攝影機轉向。 */
 export function shouldAutoRotate(): boolean {
   if (typeof window === "undefined" || !window.matchMedia) return false;
+  // iOS／iPadOS 的鏡頭畫面已由系統按機身方向轉正（即使回傳的是橫向緩衝，
+  // 畫面內容亦是正的）；再按長闊判斷旋轉反而會把畫面打側。
+  if (isIOS()) return false;
   // 平板接上鍵盤或觸控板時，主要指向裝置可能變成 fine；用 any-pointer 才可靠。
   return (
     window.matchMedia("(any-pointer: coarse)").matches ||
     (typeof navigator !== "undefined" && navigator.maxTouchPoints > 0)
   );
+}
+
+/** 判斷是否 iOS／iPadOS（iPadOS 13 起桌面模式會自稱 Macintosh）。 */
+export function isIOS(): boolean {
+  if (typeof navigator === "undefined") return false;
+  const ua = navigator.userAgent;
+  if (/iPad|iPhone|iPod/.test(ua)) return true;
+  return /Macintosh/.test(ua) && navigator.maxTouchPoints > 1;
 }

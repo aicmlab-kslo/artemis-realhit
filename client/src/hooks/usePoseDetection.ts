@@ -219,34 +219,43 @@ export function usePoseDetection({ videoRef, angleIds, onFrame, onAngles, side }
       const portrait = window.innerHeight > window.innerWidth;
       const requestStream = (constraints: MediaTrackConstraints) =>
         navigator.mediaDevices.getUserMedia({ video: constraints, audio: false });
-      let stream = await requestStream(
-        portrait
-          ? {
-              facingMode: "user",
-              // 直向要 1080 闊：平板全螢幕顯示時，720 會明顯起格。
-              width: { ideal: 1080 },
-              height: { ideal: 1920 },
-              aspectRatio: { ideal: 9 / 16 },
-            }
-          : {
-              facingMode: "user",
-              width: { ideal: 1920 },
-              height: { ideal: 1080 },
-              aspectRatio: { ideal: 16 / 9 },
-            }
-      );
+      const isLandscape = (candidate: MediaStream) => {
+        const settings = candidate.getVideoTracks()[0]?.getSettings?.() ?? {};
+        return Boolean(settings.width && settings.height && settings.width > settings.height);
+      };
+      let stream: MediaStream;
       if (portrait) {
-        const settings = stream.getVideoTracks()[0]?.getSettings?.() ?? {};
-        if (settings.width && settings.height && settings.width > settings.height) {
-          // 部分裝置不支援 1080p 直向，會照回傳橫向串流；退回常見的 720×1280。
+        // iOS Safari 對 1080×1920 這類非標準直向解像度會退回橫向串流，
+        // 所以先要標準的 720×1280（不加 aspectRatio，避免約束衝突），
+        // 收到橫向時再 applyConstraints 一次，最後才試 1080×1920。
+        stream = await requestStream({
+          facingMode: "user",
+          width: { ideal: 720 },
+          height: { ideal: 1280 },
+        });
+        if (isLandscape(stream)) {
+          const track = stream.getVideoTracks()[0];
+          try {
+            await track?.applyConstraints({ width: { ideal: 720 }, height: { ideal: 1280 } });
+            await new Promise(resolve => setTimeout(resolve, 400));
+          } catch {
+            // 裝置不支援改約束就繼續試下一個解像度。
+          }
+        }
+        if (isLandscape(stream)) {
           stream.getTracks().forEach(track => track.stop());
           stream = await requestStream({
             facingMode: "user",
-            width: { ideal: 720 },
-            height: { ideal: 1280 },
-            aspectRatio: { ideal: 9 / 16 },
+            width: { ideal: 1080 },
+            height: { ideal: 1920 },
           });
         }
+      } else {
+        stream = await requestStream({
+          facingMode: "user",
+          width: { ideal: 1280 },
+          height: { ideal: 720 },
+        });
       }
       streamRef.current = stream;
       setStream(stream);
