@@ -6,8 +6,16 @@
  * 這時畫面在直向螢幕上會變成一條橫向長條，甚至打側。
  *
  * 以「串流方向是否與視窗方向一致」判斷需要旋轉多少度：
- * 橫向串流配直向視窗 → 順時針 90°；直向串流配橫向視窗 → 270°。
+ * 橫向串流配直向視窗 → 順時針 270°；直向串流配橫向視窗 → 90°。
  * 其餘情況不旋轉。桌面鏡頭不會觸發（由呼叫方限制在觸控裝置）。
+ *
+ * 本程式固定用前置鏡頭（facingMode: "user"）。前置感光元件在直向機身上
+ * 多數是倒轉安裝，原始橫向畫面的「上方」指向畫面右邊；順時針 90° 會
+ * 變成上下左右反轉（180° 錯位），順時針 270° 才轉得正。
+ *
+ * 本程式固定用前置鏡頭（facingMode: "user"）。前置感光元件在直向機身上
+ * 多數是倒轉安裝，原始橫向畫面的「上方」指向畫面右邊；要把它轉正，
+ * 順時針 90° 會變成上下左右反轉（180° 錯位），順時針 270° 才正確。
  */
 
 export type CameraRotation = 0 | 90 | 180 | 270;
@@ -22,7 +30,7 @@ export function cameraRotation(
   const framePortrait = frameHeight > frameWidth;
   const viewPortrait = viewHeight >= viewWidth;
   if (framePortrait === viewPortrait) return 0;
-  return framePortrait ? 270 : 90;
+  return framePortrait ? 90 : 270;
 }
 
 /** 旋轉 90°／270° 時，包住畫面的盒子要交換長闊。 */

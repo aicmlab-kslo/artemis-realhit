@@ -7,12 +7,14 @@ describe("camera orientation", () => {
     expect(cameraRotation(1920, 1080, 1280, 720)).toBe(0);
   });
 
-  it("turns a landscape stream upright in a portrait window", () => {
-    expect(cameraRotation(1920, 1080, 390, 844)).toBe(90);
+  it("turns a front-camera landscape stream upright in a portrait window", () => {
+    // 前置鏡頭的原始橫向畫面「上方」指向右邊，要順時針 270° 才正；
+    // 用 90° 會上下左右反轉。
+    expect(cameraRotation(1920, 1080, 390, 844)).toBe(270);
   });
 
   it("turns a portrait stream upright in a landscape window", () => {
-    expect(cameraRotation(1080, 1920, 844, 390)).toBe(270);
+    expect(cameraRotation(1080, 1920, 844, 390)).toBe(90);
   });
 
   it("ignores missing dimensions", () => {
