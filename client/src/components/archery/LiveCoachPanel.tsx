@@ -226,9 +226,19 @@ export function LiveCoachPanel({
   const [showAngles, setShowAngles] = useState(() => readFlag(ANGLES_KEY, true));
   /** 鏡頭實際畫面比例：令鏡頭框跟住畫面，唔會裁走或者壓扁骨架。 */
   const [streamAspect, setStreamAspect] = useState<number | null>(null);
+
   /** 手機直向但鏡頭回傳橫向串流時，把畫面轉正。 */
   const [rotation, setRotation] = useState<CameraRotation>(0);
-  const [manualRotation, setManualRotation] = useState(false);
+  /** 用家選擇的鏡頭擷取方向（直向／橫向），會記住上一次選擇。 */
+  const [captureOrientation, setCaptureOrientation] = useState<"portrait" | "landscape">(() => {
+    const saved = localStorage.getItem("archery.camOrientation");
+    if (saved === "portrait" || saved === "landscape") return saved;
+    return window.innerHeight >= window.innerWidth ? "portrait" : "landscape";
+  });
+  /** 用家按過方向鍵後，機身轉向不再自動重開鏡頭。 */
+  const [manualOrientation, setManualOrientation] = useState(
+    () => localStorage.getItem("archery.camOrientationManual") === "1",
+  );
   const [stageSize, setStageSize] = useState({ width: 0, height: 0 });
   const stageRef = useRef<HTMLDivElement | null>(null);
   const [drawHand, setDrawHand] = useState<DrawHandSignal | null>(null);
@@ -319,15 +329,35 @@ export function LiveCoachPanel({
     }
   }, []);
 
-  const { status, error, frame, stream, switching, start, stop } = usePoseDetection({
+  const { status, error, frame, stream, switching, start, stop, restartStream } = usePoseDetection({
     angleIds,
     videoRef: liveRef,
     onFrame: handleFrame,
     onAngles,
     side,
+    orientation: captureOrientation,
+    manualOrientation,
   });
 
   const delayCam = useDelayCam({ videoRef: liveRef, delaySeconds, enabled: status === "running" });
+
+  // 換串流（例如按「直向／橫向」）時即刻更新鏡頭框比例，不必等下一格偵測。
+  useEffect(() => {
+    const video = liveRef.current;
+    if (!video) return;
+    const update = () => {
+      if (!video.videoWidth || !video.videoHeight) return;
+      const aspect = video.videoWidth / video.videoHeight;
+      if (aspect > 0.2 && aspect < 3) setStreamAspect(aspect);
+    };
+    update();
+    video.addEventListener("loadedmetadata", update);
+    video.addEventListener("resize", update);
+    return () => {
+      video.removeEventListener("loadedmetadata", update);
+      video.removeEventListener("resize", update);
+    };
+  }, [stream]);
   const recorder = useCameraRecorder({ stream, running: status === "running" });
 
   // 練習中（鏡頭開住）才用專注模式：未開鏡頭就保持正常介面。
@@ -411,9 +441,8 @@ export function LiveCoachPanel({
     return () => observer.disconnect();
   }, []);
 
-  // 串流方向與視窗方向不一致就轉 90°；用戶手動轉過就以手動為準。
+  // 串流方向與視窗方向不一致就轉 90°；iOS 由系統轉正，不會啟用。
   const updateRotation = useCallback(() => {
-    if (manualRotation) return;
     const video = liveRef.current;
     if (!cameraActive || !video?.videoWidth || !shouldAutoRotate()) {
       setRotation(0);
@@ -422,28 +451,37 @@ export function LiveCoachPanel({
     setRotation(
       cameraRotation(video.videoWidth, video.videoHeight, window.innerWidth, window.innerHeight),
     );
-  }, [manualRotation, cameraActive]);
+  }, [cameraActive]);
 
   useEffect(() => {
     if (!cameraActive) {
-      setManualRotation(false);
       setRotation(0);
       return;
     }
     updateRotation();
+    const video = liveRef.current;
+    video?.addEventListener("resize", updateRotation);
+    video?.addEventListener("loadedmetadata", updateRotation);
     const timer = window.setInterval(updateRotation, 1500);
     window.addEventListener("resize", updateRotation);
     window.addEventListener("orientationchange", updateRotation);
     return () => {
+      video?.removeEventListener("resize", updateRotation);
+      video?.removeEventListener("loadedmetadata", updateRotation);
       window.clearInterval(timer);
       window.removeEventListener("resize", updateRotation);
       window.removeEventListener("orientationchange", updateRotation);
     };
   }, [cameraActive, updateRotation]);
 
-  const cycleRotation = () => {
-    setManualRotation(true);
-    setRotation(current => ((current + 90) % 360) as CameraRotation);
+  /** 一鍵切換直向／橫向：重開鏡頭串流，並記住這個選擇。 */
+  const toggleOrientation = () => {
+    const next = captureOrientation === "portrait" ? "landscape" : "portrait";
+    setCaptureOrientation(next);
+    setManualOrientation(true);
+    localStorage.setItem("archery.camOrientation", next);
+    localStorage.setItem("archery.camOrientationManual", "1");
+    void restartStream(next);
   };
 
   // 轉正後先用「完整」畫面：橫向串流轉直後若用「填滿」，左右會被裁走並放大。
@@ -680,12 +718,12 @@ export function LiveCoachPanel({
             </button>
             <button
               type="button"
-              onClick={cycleRotation}
+              onClick={toggleOrientation}
               className="camera-tool"
-              aria-label={tr("旋轉畫面")}
-              title={tr("旋轉畫面")}
+              aria-label={tr("切換直向／橫向")}
+              title={tr("切換直向／橫向")}
             >
-              <RotateCw className={cn("h-4 w-4", rotation !== 0 && "text-target-gold")} />
+              {captureOrientation === "portrait" ? tr("直向") : tr("橫向")}
             </button>
             {recorder.supported && (
               <button
@@ -1051,4 +1089,3 @@ function AngleChip({ label, value }: { label: string; value: number | null }) {
     </div>
   );
 }
-import { RotateCw } from "lucide-react";

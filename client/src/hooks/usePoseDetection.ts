@@ -151,6 +151,10 @@ type Options = {
   onAngles?: (frame: FrameInfo) => void;
   /** auto = 自動揀睇得清嘅一邊（影響拉弦手判斷同骨架顏色）。 */
   side: PoseSide | "auto";
+  /** 用家選擇的鏡頭擷取方向；由呼叫方按機身方向給預設值。 */
+  orientation: "portrait" | "landscape";
+  /** 用家按過方向鍵後，轉向時不再自動重開，交由用家控制。 */
+  manualOrientation: boolean;
 };
 
 function describeCameraError(error: unknown): string {
@@ -179,7 +183,15 @@ type SmoothedEntry = { value: number; missing: number };
  * 影片格會逐格餵去 detectForVideo（唔經伺服器），角度用指數平滑穩定之後
  * 再交去填數值。停止或者卸載元件時會熄鏡頭、釋放 model。
  */
-export function usePoseDetection({ videoRef, angleIds, onFrame, onAngles, side }: Options) {
+export function usePoseDetection({
+  videoRef,
+  angleIds,
+  onFrame,
+  onAngles,
+  side,
+  orientation,
+  manualOrientation,
+}: Options) {
   const [status, setStatus] = useState<DetectorStatus>("idle");
   const [error, setError] = useState<string | null>(null);
   const [frame, setFrame] = useState<FrameInfo | null>(null);
@@ -199,6 +211,16 @@ export function usePoseDetection({ videoRef, angleIds, onFrame, onAngles, side }
   const onFrameRef = useRef(onFrame);
   const onAnglesRef = useRef(onAngles);
   const switchingRef = useRef(false);
+  const orientationRef = useRef(orientation);
+  const manualOrientationRef = useRef(manualOrientation);
+
+  useEffect(() => {
+    orientationRef.current = orientation;
+  }, [orientation]);
+
+  useEffect(() => {
+    manualOrientationRef.current = manualOrientation;
+  }, [manualOrientation]);
 
   useEffect(() => {
     sideRef.current = side;
@@ -258,13 +280,15 @@ export function usePoseDetection({ videoRef, angleIds, onFrame, onAngles, side }
    * 轉向後只換鏡頭串流，不重載 MediaPipe：骨架模型繼續運作，回復最快。
    * 舊串流會在新串流播出後才停止，避免中間多一次黑畫面。
    */
-  const restartStream = useCallback(async () => {
+  const restartStream = useCallback(async (nextOrientation?: "portrait" | "landscape") => {
     if (statusRef.current !== "running" || switchingRef.current) return;
     switchingRef.current = true;
     setSwitching(true);
     const previous = streamRef.current;
     try {
-      const next = await acquireCameraStream(window.innerHeight > window.innerWidth);
+      const next = await acquireCameraStream(
+        (nextOrientation ?? orientationRef.current) === "portrait",
+      );
       const video = videoRef.current;
       if (!video) {
         next.getTracks().forEach(track => track.stop());
@@ -296,7 +320,7 @@ export function usePoseDetection({ videoRef, angleIds, onFrame, onAngles, side }
     try {
       // 手機直向時要直向畫面：如果照樣要 1280x720（橫向），
       // 塞入直向框就要裁走左右兩邊，畫面同骨架都會睇落歪歪斜斜。
-      const stream = await acquireCameraStream(window.innerHeight > window.innerWidth);
+      const stream = await acquireCameraStream(orientationRef.current === "portrait");
       streamRef.current = stream;
       setStream(stream);
 
@@ -440,7 +464,9 @@ export function usePoseDetection({ videoRef, angleIds, onFrame, onAngles, side }
         const next = window.innerHeight > window.innerWidth;
         if (next === portrait) return;
         portrait = next;
-        void restartStream();
+        // 用家按過「直向／橫向」鍵就以他的選擇為準，不再自動跟機身轉。
+        if (manualOrientationRef.current) return;
+        void restartStream(next ? "portrait" : "landscape");
       }, 450);
     };
     window.addEventListener("orientationchange", schedule);
@@ -463,5 +489,5 @@ export function usePoseDetection({ videoRef, angleIds, onFrame, onAngles, side }
     return () => document.removeEventListener("visibilitychange", onVisibilityChange);
   }, [requestWakeLock]);
 
-  return { status, error, frame, stream, switching, start, stop };
+  return { status, error, frame, stream, switching, start, stop, restartStream };
 }
