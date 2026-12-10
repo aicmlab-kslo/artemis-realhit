@@ -302,6 +302,7 @@ const EN: Record<string, string> = {
   "退出放大": "Exit full screen",
   "填滿畫面": "Crop to fill",
   "顯示完整畫面": "Show the whole frame",
+  "旋轉畫面": "Rotate view",
   "填滿（裁切）": "Fill (crop)",
   "返回控制與設定": "Back to controls",
   "切換至即時畫面": "Switch to live view",

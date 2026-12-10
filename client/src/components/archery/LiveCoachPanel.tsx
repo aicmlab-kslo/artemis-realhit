@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useDelayCam } from "@/hooks/useDelayCam";
 import { useCameraRecorder } from "@/hooks/useCameraRecorder";
 import { usePoseDetection, type FrameInfo } from "@/hooks/usePoseDetection";
+import { cameraRotation, rotatedBox, shouldAutoRotate, type CameraRotation } from "@/lib/cameraOrientation";
 import { cn } from "@/lib/utils";
 import {
   AutoShotDetector,
@@ -225,6 +226,11 @@ export function LiveCoachPanel({
   const [showAngles, setShowAngles] = useState(() => readFlag(ANGLES_KEY, true));
   /** 鏡頭實際畫面比例：令鏡頭框跟住畫面，唔會裁走或者壓扁骨架。 */
   const [streamAspect, setStreamAspect] = useState<number | null>(null);
+  /** 手機直向但鏡頭回傳橫向串流時，把畫面轉正。 */
+  const [rotation, setRotation] = useState<CameraRotation>(0);
+  const [manualRotation, setManualRotation] = useState(false);
+  const [stageSize, setStageSize] = useState({ width: 0, height: 0 });
+  const stageRef = useRef<HTMLDivElement | null>(null);
   const [drawHand, setDrawHand] = useState<DrawHandSignal | null>(null);
   const showAnglesRef = useRef(showAngles);
 
@@ -381,6 +387,67 @@ export function LiveCoachPanel({
     return () => window.removeEventListener("resize", measure);
   }, [running]);
 
+  // 量度鏡頭框：旋轉 90° 時要用交換後的長闊，畫面才不會被裁掉。
+  useEffect(() => {
+    if (!running) {
+      setStageSize({ width: 0, height: 0 });
+      return;
+    }
+    const stage = stageRef.current;
+    if (!stage) return;
+    const measure = () =>
+      setStageSize(current => {
+        const width = stage.clientWidth;
+        const height = stage.clientHeight;
+        return current.width === width && current.height === height
+          ? current
+          : { width, height };
+      });
+    measure();
+    if (typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", measure);
+      return () => window.removeEventListener("resize", measure);
+    }
+    const observer = new ResizeObserver(measure);
+    observer.observe(stage);
+    return () => observer.disconnect();
+  }, [running]);
+
+  // 串流方向與視窗方向不一致就轉 90°；用戶手動轉過就以手動為準。
+  const updateRotation = useCallback(() => {
+    if (manualRotation) return;
+    const video = liveRef.current;
+    if (!running || !video?.videoWidth || !shouldAutoRotate()) {
+      setRotation(0);
+      return;
+    }
+    setRotation(
+      cameraRotation(video.videoWidth, video.videoHeight, window.innerWidth, window.innerHeight),
+    );
+  }, [manualRotation, running]);
+
+  useEffect(() => {
+    if (!running) {
+      setManualRotation(false);
+      setRotation(0);
+      return;
+    }
+    updateRotation();
+    const timer = window.setInterval(updateRotation, 1500);
+    window.addEventListener("resize", updateRotation);
+    window.addEventListener("orientationchange", updateRotation);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("resize", updateRotation);
+      window.removeEventListener("orientationchange", updateRotation);
+    };
+  }, [running, updateRotation]);
+
+  const cycleRotation = () => {
+    setManualRotation(true);
+    setRotation(current => ((current + 90) % 360) as CameraRotation);
+  };
+
   useEffect(() => {
     onRunningChange?.(running);
     if (!running) {
@@ -440,6 +507,7 @@ export function LiveCoachPanel({
       <CardContent className="space-y-3 px-2 sm:px-3">
         {/* 影像 + 計數器：同一個位置（HUD 疊喺延遲畫面上） */}
         <div
+          ref={stageRef}
           className={cn(
             "relative overflow-hidden rounded-xl border border-border/60 bg-black",
             "focus-stage",
@@ -452,34 +520,50 @@ export function LiveCoachPanel({
             "--camera-toolbar-height": `${toolbarHeight}px`,
           } as CSSProperties}
         >
-          <video
-            ref={liveRef}
-            className={cn(
-              "absolute inset-0 h-full w-full scale-x-[-1]",
-              fillMode ? "object-cover" : "object-contain",
-              mode === "delay" && "opacity-0",
-            )}
-            playsInline
-            muted
-            autoPlay
-          />
-          {/* 延遲畫面：由 useDelayCam 嘅畫面緩衝直接畫出嚟 */}
-          <canvas
-            ref={delayCam.canvasRef}
-            className={cn(
-              "absolute inset-0 h-full w-full scale-x-[-1]",
-              fillMode ? "object-cover" : "object-contain",
-              mode !== "delay" && "opacity-0",
-            )}
-          />
-          <canvas
-            ref={canvasRef}
-            className={cn(
-              "pointer-events-none absolute inset-0 h-full w-full scale-x-[-1]",
-              fillMode ? "object-cover" : "object-contain",
-              mode === "delay" && "opacity-0",
-            )}
-          />
+          {/* 影像、延遲緩衝與骨架一起旋轉，自拍鏡像放在最外層，轉向後仍然是左右反轉。 */}
+          <div
+            className="absolute"
+            style={
+              rotation !== 0 && stageSize.width > 0
+                ? {
+                    left: "50%",
+                    top: "50%",
+                    width: rotatedBox(stageSize.width, stageSize.height, rotation).width,
+                    height: rotatedBox(stageSize.width, stageSize.height, rotation).height,
+                    transform: `translate(-50%, -50%) scaleX(-1) rotate(${rotation}deg)`,
+                  }
+                : { inset: 0, transform: "scaleX(-1)" }
+            }
+          >
+            <video
+              ref={liveRef}
+              className={cn(
+                "absolute inset-0 h-full w-full",
+                fillMode ? "object-cover" : "object-contain",
+                mode === "delay" && "opacity-0",
+              )}
+              playsInline
+              muted
+              autoPlay
+            />
+            {/* 延遲畫面：由 useDelayCam 嘅畫面緩衝直接畫出嚟 */}
+            <canvas
+              ref={delayCam.canvasRef}
+              className={cn(
+                "absolute inset-0 h-full w-full",
+                fillMode ? "object-cover" : "object-contain",
+                mode !== "delay" && "opacity-0",
+              )}
+            />
+            <canvas
+              ref={canvasRef}
+              className={cn(
+                "pointer-events-none absolute inset-0 h-full w-full",
+                fillMode ? "object-cover" : "object-contain",
+                mode === "delay" && "opacity-0",
+              )}
+            />
+          </div>
 
           {/* 左上：狀態 */}
           {running && (
@@ -578,6 +662,15 @@ export function LiveCoachPanel({
               title={fillMode ? tr("顯示完整畫面") : tr("填滿（裁切）")}
             >
               {fillMode ? tr("完整") : tr("填滿")}
+            </button>
+            <button
+              type="button"
+              onClick={cycleRotation}
+              className="camera-tool"
+              aria-label={tr("旋轉畫面")}
+              title={tr("旋轉畫面")}
+            >
+              <RotateCw className={cn("h-4 w-4", rotation !== 0 && "text-target-gold")} />
             </button>
             {recorder.supported && (
               <button
@@ -943,3 +1036,4 @@ function AngleChip({ label, value }: { label: string; value: number | null }) {
     </div>
   );
 }
+import { RotateCw } from "lucide-react";

@@ -217,8 +217,10 @@ export function usePoseDetection({ videoRef, angleIds, onFrame, onAngles, side }
       // 手機直向時要直向畫面：如果照樣要 1280x720（橫向），
       // 塞入直向框就要裁走左右兩邊，畫面同骨架都會睇落歪歪斜斜。
       const portrait = window.innerHeight > window.innerWidth;
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: portrait
+      const requestStream = (constraints: MediaTrackConstraints) =>
+        navigator.mediaDevices.getUserMedia({ video: constraints, audio: false });
+      let stream = await requestStream(
+        portrait
           ? {
               facingMode: "user",
               // 直向要 1080 闊：平板全螢幕顯示時，720 會明顯起格。
@@ -231,9 +233,21 @@ export function usePoseDetection({ videoRef, angleIds, onFrame, onAngles, side }
               width: { ideal: 1920 },
               height: { ideal: 1080 },
               aspectRatio: { ideal: 16 / 9 },
-            },
-        audio: false,
-      });
+            }
+      );
+      if (portrait) {
+        const settings = stream.getVideoTracks()[0]?.getSettings?.() ?? {};
+        if (settings.width && settings.height && settings.width > settings.height) {
+          // 部分裝置不支援 1080p 直向，會照回傳橫向串流；退回常見的 720×1280。
+          stream.getTracks().forEach(track => track.stop());
+          stream = await requestStream({
+            facingMode: "user",
+            width: { ideal: 720 },
+            height: { ideal: 1280 },
+            aspectRatio: { ideal: 9 / 16 },
+          });
+        }
+      }
       streamRef.current = stream;
       setStream(stream);
 
