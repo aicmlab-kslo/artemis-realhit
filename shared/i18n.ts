@@ -303,6 +303,7 @@ const EN: Record<string, string> = {
   "填滿畫面": "Crop to fill",
   "顯示完整畫面": "Show the whole frame",
   "旋轉畫面": "Rotate view",
+  "正在切換鏡頭方向…": "Switching camera orientation…",
   "填滿（裁切）": "Fill (crop)",
   "返回控制與設定": "Back to controls",
   "切換至即時畫面": "Switch to live view",

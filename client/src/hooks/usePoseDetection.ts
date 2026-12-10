@@ -78,6 +78,57 @@ function installNativeLogFilter(): void {
 
 export type DetectorStatus = "idle" | "loading" | "running" | "error";
 
+/**
+ * 按機身方向要一段相機串流。
+ *
+ * iOS Safari 對 1080×1920 這類非標準直向解像度會退回橫向串流，所以直向時
+ * 先要標準的 720×1280（不加 aspectRatio，避免約束衝突）；收到橫向時再
+ * applyConstraints 一次，最後才試 1080×1920。
+ */
+async function acquireCameraStream(portrait: boolean): Promise<MediaStream> {
+  if (!navigator.mediaDevices?.getUserMedia) {
+    throw new Error(tr("此瀏覽器不支援鏡頭"));
+  }
+  const requestStream = (constraints: MediaTrackConstraints) =>
+    navigator.mediaDevices.getUserMedia({ video: constraints, audio: false });
+  const isLandscape = (candidate: MediaStream) => {
+    const settings = candidate.getVideoTracks()[0]?.getSettings?.() ?? {};
+    return Boolean(settings.width && settings.height && settings.width > settings.height);
+  };
+
+  if (!portrait) {
+    return requestStream({
+      facingMode: "user",
+      width: { ideal: 1280 },
+      height: { ideal: 720 },
+    });
+  }
+
+  let stream = await requestStream({
+    facingMode: "user",
+    width: { ideal: 720 },
+    height: { ideal: 1280 },
+  });
+  if (isLandscape(stream)) {
+    const track = stream.getVideoTracks()[0];
+    try {
+      await track?.applyConstraints({ width: { ideal: 720 }, height: { ideal: 1280 } });
+      await new Promise(resolve => setTimeout(resolve, 400));
+    } catch {
+      // 裝置不支援改約束就繼續試下一個解像度。
+    }
+  }
+  if (isLandscape(stream)) {
+    stream.getTracks().forEach(track => track.stop());
+    stream = await requestStream({
+      facingMode: "user",
+      width: { ideal: 1080 },
+      height: { ideal: 1920 },
+    });
+  }
+  return stream;
+}
+
 export type FrameInfo = {
   landmarks: PoseLandmark[];
   /** 平滑後嘅角度（只包括量得到嘅關節，已四捨五入到 0.1°）。 */
@@ -134,6 +185,8 @@ export function usePoseDetection({ videoRef, angleIds, onFrame, onAngles, side }
   const [frame, setFrame] = useState<FrameInfo | null>(null);
   /** 原始鏡頭串流供獨立錄影使用；Delay Cam 保持畫面緩衝。 */
   const [stream, setStream] = useState<MediaStream | null>(null);
+  /** 轉向後重開鏡頭的一刻，畫面會黑約一秒；用嚟顯示過渡提示。 */
+  const [switching, setSwitching] = useState(false);
 
   const landmarkerRef = useRef<PoseLandmarker | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -145,6 +198,7 @@ export function usePoseDetection({ videoRef, angleIds, onFrame, onAngles, side }
   const angleIdsRef = useRef<AngleId[]>(angleIds);
   const onFrameRef = useRef(onFrame);
   const onAnglesRef = useRef(onAngles);
+  const switchingRef = useRef(false);
 
   useEffect(() => {
     sideRef.current = side;
@@ -200,6 +254,35 @@ export function usePoseDetection({ videoRef, angleIds, onFrame, onAngles, side }
     setFrame(null);
   }, []);
 
+  /**
+   * 轉向後只換鏡頭串流，不重載 MediaPipe：骨架模型繼續運作，回復最快。
+   * 舊串流會在新串流播出後才停止，避免中間多一次黑畫面。
+   */
+  const restartStream = useCallback(async () => {
+    if (statusRef.current !== "running" || switchingRef.current) return;
+    switchingRef.current = true;
+    setSwitching(true);
+    const previous = streamRef.current;
+    try {
+      const next = await acquireCameraStream(window.innerHeight > window.innerWidth);
+      const video = videoRef.current;
+      if (!video) {
+        next.getTracks().forEach(track => track.stop());
+        return;
+      }
+      video.srcObject = next;
+      await video.play();
+      streamRef.current = next;
+      setStream(next);
+      previous?.getTracks().forEach(track => track.stop());
+    } catch (switchError) {
+      console.warn("[Camera] orientation switch failed", switchError);
+    } finally {
+      switchingRef.current = false;
+      setSwitching(false);
+    }
+  }, []);
+
   const start = useCallback(async () => {
     if (statusRef.current === "loading" || statusRef.current === "running") return;
 
@@ -211,52 +294,9 @@ export function usePoseDetection({ videoRef, angleIds, onFrame, onAngles, side }
     setError(null);
 
     try {
-      if (!navigator.mediaDevices?.getUserMedia) {
-        throw new Error(tr("此瀏覽器不支援鏡頭"));
-      }
       // 手機直向時要直向畫面：如果照樣要 1280x720（橫向），
       // 塞入直向框就要裁走左右兩邊，畫面同骨架都會睇落歪歪斜斜。
-      const portrait = window.innerHeight > window.innerWidth;
-      const requestStream = (constraints: MediaTrackConstraints) =>
-        navigator.mediaDevices.getUserMedia({ video: constraints, audio: false });
-      const isLandscape = (candidate: MediaStream) => {
-        const settings = candidate.getVideoTracks()[0]?.getSettings?.() ?? {};
-        return Boolean(settings.width && settings.height && settings.width > settings.height);
-      };
-      let stream: MediaStream;
-      if (portrait) {
-        // iOS Safari 對 1080×1920 這類非標準直向解像度會退回橫向串流，
-        // 所以先要標準的 720×1280（不加 aspectRatio，避免約束衝突），
-        // 收到橫向時再 applyConstraints 一次，最後才試 1080×1920。
-        stream = await requestStream({
-          facingMode: "user",
-          width: { ideal: 720 },
-          height: { ideal: 1280 },
-        });
-        if (isLandscape(stream)) {
-          const track = stream.getVideoTracks()[0];
-          try {
-            await track?.applyConstraints({ width: { ideal: 720 }, height: { ideal: 1280 } });
-            await new Promise(resolve => setTimeout(resolve, 400));
-          } catch {
-            // 裝置不支援改約束就繼續試下一個解像度。
-          }
-        }
-        if (isLandscape(stream)) {
-          stream.getTracks().forEach(track => track.stop());
-          stream = await requestStream({
-            facingMode: "user",
-            width: { ideal: 1080 },
-            height: { ideal: 1920 },
-          });
-        }
-      } else {
-        stream = await requestStream({
-          facingMode: "user",
-          width: { ideal: 1280 },
-          height: { ideal: 720 },
-        });
-      }
+      const stream = await acquireCameraStream(window.innerHeight > window.innerWidth);
       streamRef.current = stream;
       setStream(stream);
 
@@ -389,6 +429,29 @@ export function usePoseDetection({ videoRef, angleIds, onFrame, onAngles, side }
   // 卸載時一定要熄鏡頭，唔好長開住用戶部機嘅鏡頭。
   useEffect(() => () => stop(), [stop]);
 
+  // 機身由直向轉橫向（或相反）時重開串流，讓相機重新判斷輸出方向。
+  // resize 會連續觸發，所以等 450ms 穩定後才做，且只在直／橫類別真正改變時才重開。
+  useEffect(() => {
+    let portrait = window.innerHeight > window.innerWidth;
+    let timer: number | undefined;
+    const schedule = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        const next = window.innerHeight > window.innerWidth;
+        if (next === portrait) return;
+        portrait = next;
+        void restartStream();
+      }, 450);
+    };
+    window.addEventListener("orientationchange", schedule);
+    window.addEventListener("resize", schedule);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("orientationchange", schedule);
+      window.removeEventListener("resize", schedule);
+    };
+  }, [restartStream]);
+
   // 由背景返返嚟（例如撳過其他 app）就再要一次 wake lock。
   useEffect(() => {
     const onVisibilityChange = () => {
@@ -400,5 +463,5 @@ export function usePoseDetection({ videoRef, angleIds, onFrame, onAngles, side }
     return () => document.removeEventListener("visibilitychange", onVisibilityChange);
   }, [requestWakeLock]);
 
-  return { status, error, frame, stream, start, stop };
+  return { status, error, frame, stream, switching, start, stop };
 }

@@ -319,7 +319,7 @@ export function LiveCoachPanel({
     }
   }, []);
 
-  const { status, error, frame, stream, start, stop } = usePoseDetection({
+  const { status, error, frame, stream, switching, start, stop } = usePoseDetection({
     angleIds,
     videoRef: liveRef,
     onFrame: handleFrame,
@@ -572,6 +572,15 @@ export function LiveCoachPanel({
           </div>
 
           {/* 左上：狀態 */}
+          {switching && (
+            <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/75 backdrop-blur-sm">
+              <span className="flex items-center gap-2 rounded-full border border-white/15 bg-black/70 px-4 py-2 text-sm font-medium text-white">
+                <Loader2 className="h-4 w-4 animate-spin text-target-gold" />
+                {tr("正在切換鏡頭方向…")}
+              </span>
+            </div>
+          )}
+
           {running && (
             <div className="absolute left-3 top-3 flex flex-col items-start gap-1.5">
               <span className="rounded-full bg-black/60 px-2.5 py-1 text-xs font-medium text-white backdrop-blur">
