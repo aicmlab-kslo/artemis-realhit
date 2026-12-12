@@ -251,7 +251,7 @@ const EN: Record<string, string> = {
   "最多 12 個關節角度。改動只影響之後記錄的箭；先前的紀錄會保留當時使用的 range。鏡頭看不到的關節不會計入判斷，所以不怕鏡頭一時被遮住。": "Up to 12 joint angles. Changes only affect arrows recorded afterwards; earlier records keep the range used at the time. Joints the camera cannot see are not judged, so a temporarily hidden joint is fine.",
   "尚未設定關節角度 range。目前使用預設 0–180°，幾乎所有角度都會當作成功 — 請到設定頁填寫你自己（或教練）訂定的上下限，自動判斷才有意義。": "No joint angle range set yet. The default 0–180° treats almost every angle as a success — set your own (or your coach's) limits in Settings so the judgement is meaningful.",
   "填寫你認為的重點關節點：一支箭的全部關節角度都落在 range 內，才當作有效練習；有任何一個 out of range 就當作 fail，不計入有效練習。": "Choose the joints that matter to you. An arrow only counts as effective practice when all of its joint angles fall inside the range; any angle out of range means fail and it does not count.",
-  "無法啟動鏡頭偵測：{message}。若為模型載入失敗，請檢查網絡能否連線至 cdn.jsdelivr.net 與 storage.googleapis.com。": "Could not start camera detection: {message}. If the model failed to load, check that cdn.jsdelivr.net and storage.googleapis.com are reachable.",
+  "無法啟動鏡頭偵測：{message}。模型與 WASM 已隨網站一併載入，若載入失敗請重新整理頁面；離線或內地網絡也可使用。": "Could not start camera detection: {message}. The model and WASM are bundled with the site; if loading failed, reload the page. It also works offline and on mainland networks.",
   "影像只在你裝置上計算與錄影，不會上傳。判斷規則：滿弓姿勢需穩定 0.8 秒以上才當作一支箭；量得到的關節角度全部落在你設定的 range 內＝有效練習。如誤計，可在右側「撤銷上一支」。": "Video is processed and recorded only on your device and is never uploaded. Rule: a full-draw pose must hold for at least 0.8 s to count as an arrow; all measured joint angles inside your range means effective practice. Use Undo on the right if something was counted by mistake.",
   "控制與設定": "Controls",
   "偵測詳情": "Detection",

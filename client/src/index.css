@@ -3,6 +3,29 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* 字體跟網站一齊打包：唔依賴 Google Fonts，大陸網絡同離線展示都正常。 */
+@font-face {
+  font-family: "Barlow Condensed";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("./assets/fonts/barlow-condensed-500.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("./assets/fonts/barlow-condensed-600.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("./assets/fonts/barlow-condensed-700.woff2") format("woff2");
+}
+
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -15,8 +38,10 @@
   --color-success: oklch(0.77 0.15 158);
   --color-fail: oklch(0.68 0.17 28);
 
-  --font-sans: "Noto Sans HK", "Noto Sans SC", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Barlow Condensed", "Noto Sans HK", "Noto Sans SC", ui-sans-serif, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "PingFang HK", "PingFang SC", "Microsoft JhengHei",
+    "Microsoft YaHei", "Noto Sans HK", "Noto Sans SC", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Barlow Condensed", "DIN Condensed", "Avenir Next Condensed", "PingFang HK",
+    ui-sans-serif, sans-serif;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);

@@ -18,13 +18,13 @@ import type { PoseLandmarker } from "@mediapipe/tasks-vision";
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 
 /**
- * MediaPipe 嘅 wasm 同模型檔要同 package.json 嘅 @mediapipe/tasks-vision 版本對齊。
- * 兩者都係公開資源，喺瀏覽器直接下載；影像本身唔會上傳，全部喺射手部機計。
+ * MediaPipe 嘅 wasm 同模型檔同網站一齊打包（`public/mediapipe/`），
+ * 唔再依賴 jsDelivr 或 Google 儲存空間：大陸網絡都用得到，離線展示亦可以。
+ * wasm 版本要同 package.json 嘅 @mediapipe/tasks-vision（0.10.21）對齊。
+ * 影像本身唔會上傳，全部喺射手部機計。
  */
-const MEDIAPIPE_VERSION = "0.10.21";
-const WASM_BASE = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MEDIAPIPE_VERSION}/wasm`;
-const MODEL_URL =
-  "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
+const WASM_BASE = `${import.meta.env.BASE_URL}mediapipe/wasm`;
+const MODEL_URL = `${import.meta.env.BASE_URL}mediapipe/pose_landmarker_lite.task`;
 
 /** 每格更新一次骨架；數值就大約每 120ms 發佈一次，唔會拖慢輸入。 */
 const PUBLISH_INTERVAL_MS = 120;
