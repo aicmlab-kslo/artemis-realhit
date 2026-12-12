@@ -257,3 +257,11 @@ GitHub 來源 `ff4bfb50f7409f669f24a84d77745a62c162bbc3` 由 Actions `4821856418
 - 驗證：`pnpm check`、168 個測試及 `/artemis-realhit/` 靜態建置通過；以 Chromium 模擬「390×844 直向視窗 + 1920×1080 橫向串流」，在 `localStorage` 預設「填滿」的情況下開鏡頭，畫面自動轉正後 `object-fit` 為 `contain`，四角測試標記全部可見，畫面闊高比為 0.5625（即完整 9:16），左右無裁切。
 
 **狀態：2026 年 12 月 10 日公開更新完成。** 來源 `9ba803af2c66d5c02b0eefd73352f879fc741339`（公開 `4327f2d`）由 Actions `48527031118` 成功部署；公開 `index-Djmywr9_.js` 與 `index-BXoTbMey.css` 的 SHA256 與本機建置一致，168 個測試通過。未做實機 iPhone／Android 量測。
+
+## 29. 自帶模型與字體：內地及離線可用
+- 問題：網站原本從 jsDelivr 取 MediaPipe WASM、從 storage.googleapis.com 取姿勢模型、從 Google Fonts 取字體。內地網絡通常連不到 Google，GitHub Pages 亦不穩定；示範場地一旦斷網，偵測與版面都會失效。
+- 改動：把 `vision_wasm_internal.js/.wasm`、`vision_wasm_nosimd_internal.js/.wasm`（約 19MB）放入 `client/public/mediapipe/wasm/`，模型 `pose_landmarker_lite.task`（5.6MB）放入 `client/public/mediapipe/`；`usePoseDetection` 改用 `import.meta.env.BASE_URL` 指向這兩個路徑。Barlow Condensed 500/600/700 的 woff2 放入 `client/src/assets/fonts/`，以 `@font-face` 載入；`--font-sans` 改為系統中文字體（PingFang、Microsoft JhengHei/YaHei、Noto 作後備），移除 `index.html` 的 Google Fonts 連結。
+- 驗證：以 Chromium 開鏡頭載入本機建置，請求紀錄只有 localhost；WASM 與模型各自由 `/mediapipe/` 載入，無 jsDelivr、Google Fonts 或 storage.googleapis.com 請求。`pnpm check`、168 個測試及靜態建置通過。
+- 離線示範包：`dist/public` 另建一份 `VITE_BASE=/` 版本，附 `start.command`（macOS）與 `start.bat`（Windows），以 `python3 -m http.server` 提供 `http://localhost:8080/`，鏡頭在 localhost 屬安全來源，毋須網絡。手機／平板仍需 HTTPS 網址，不能經電腦的區域網 IP 開鏡頭。
+
+**狀態：2026 年 12 月 12 日公開更新完成。** 來源 `d4717d05832f0cba7f050ba2b3d482cb6142ffab`（公開 `52c3f0c393c87b5ec9241a72d9241ceae343ed33`）由 Actions `48942843456` 成功部署；公開 `index-__XTCMsZ.js` 與 `index-BexEm03a.css` 與本機建置一致，首頁、`mediapipe/pose_landmarker_lite.task` 及 `mediapipe/wasm/vision_wasm_internal.wasm` 均為 HTTP 200（wasm 以 `application/wasm` 回傳）。未做內地實地連線測試。
